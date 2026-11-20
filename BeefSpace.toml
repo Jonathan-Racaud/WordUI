@@ -5,9 +5,9 @@ ExtraPlatforms = ["Linux64"]
 StartupProject = "TodoApp"
 
 [Projects]
-WordUI = {Path = "."}
-WordUISDL = {Path = "backends/SDL"}
-WordUIRaylib = {Path = "backends/Raylib"}
+WordUI = {Path = "WordUI"}
+WordUI.SDL = {Path = "WordUI.SDL"}
+WordUI.Raylib = {Path = "WordUI.Raylib"}
 SDL3_ttf-Beef = {Git = "https://github.com/SedulousWorks/SDL3_ttf-Beef"}
 SDL3-Beef = {Git = "https://github.com/SedulousWorks/SDL3-Beef"}
 TodoApp = {Path = "example/TodoApp"}
