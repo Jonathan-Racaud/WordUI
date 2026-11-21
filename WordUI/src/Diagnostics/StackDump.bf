@@ -2,17 +2,23 @@ using System;
 
 namespace WordUI;
 
-extension UI
+extension WordUI
 {
 	// Factor's `.s`: dump the stack, top last.
-	public static void PrintStack()
+	public void PrintStack()
 	{
-		Console.WriteLine("--- stack ({} items, top last) ---", Stack.Count);
-		for (let item in Stack)
+		/*Console.WriteLine("--- stack ({} items, top last) ---", StackCount);*/
+		Console.WriteLine("--- UI Stack Dump ---");
+		while (true)
 		{
-			let s = scope String();
-			item.ToString(s);
-			Console.WriteLine("  {}", s);
+			let item = Pop();
+
+			if (item case .None)
+			{
+				return;
+			}
+
+			Console.WriteLine(scope $"{item.ToString(..scope .())}");
 		}
 	}
 }

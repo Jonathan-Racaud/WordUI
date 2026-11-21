@@ -5,17 +5,17 @@ namespace WordUI;
 // Stand-in renderer: indented dump of the current tree. Fully generic — a
 // user-defined component appears here through its Describe override without
 // the framework knowing it exists.
-extension App
+extension WordUIApp
 {
-	public void DumpTree()
+	public void DumpTree(Widget w)
 	{
 		Console.WriteLine("# ---- [UI Tree Dump] ---- #");
-		if (mRoot == null)
+		if (w == null)
 		{
 			Console.WriteLine("(no tree — call RebuildIfNeeded first)");
 			return;
 		}
-		Dump(mRoot, 0);
+		Dump(w, 0);
 		Console.WriteLine("# ---- [/UI Tree Dump] ---- #");
 	}
 
@@ -66,20 +66,20 @@ extension App
 			}
 		}
 
-		if (!props.IsEmpty) props.Append(' ');
+		/*if (!props.IsEmpty) props.Append(' ');
 		props.AppendF(" Padding={}", w.Padding);
 
 		if (!props.IsEmpty) props.Append(' ');
-		props.AppendF(scope $" Key={w.Key}");
+		props.AppendF(scope $" Key={w.Key}");*/
 
 		// Read layout geometry from the retained RenderNode (survives rebuilds).
-		let node = App.Instance.FindNode(w.StableKey);
+		/*let node = App.Instance.FindNode(w.StableKey);
 		let bounds = node?.RenderNode?.Bounds;
 		if (bounds != null)
 		{
 			if (!props.IsEmpty) props.Append(' ');
 			props.Append(scope $" Rect=({bounds.Value.X},{bounds.Value.Y}, {bounds.Value.Width}x{bounds.Value.Height})");
-		}
+		}*/
 
 		if (!props.IsEmpty)
 			line.Append(scope $"{props}");

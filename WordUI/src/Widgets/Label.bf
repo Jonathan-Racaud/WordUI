@@ -1,17 +1,23 @@
 using System;
-
 namespace WordUI;
 
-extension UI
+extension WordUI
 {
-	// ( str -- widget )
-	public static void Label()
+	const String labelName = "Label";
+
+	public void Label()
 	{
-		let text = PopStr("Label");   // inputs first, then the widget
-		NewWidget("Label");
-		AttachComponent(new:BuildAlloc TextComponent() { Content = text });
-		AttachProperty(new:BuildAlloc TextStyleProperty() { FontSize = 12, TextColor = .Black });
+		let value = PopStr();
+
+		CreateWidget(labelName);
+		Text(scope .(value));
+		Font(12);
+		Color(.Black);
 	}
 
-	public static void Label(StringView s) { Str(s); Label(); }
+	public void Label(StringView value)
+	{
+		Str(value);
+		Label();
+	}
 }
