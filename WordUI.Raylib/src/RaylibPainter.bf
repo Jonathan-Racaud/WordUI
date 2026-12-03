@@ -73,7 +73,7 @@ public class RaylibPainter : IPainter
 	public Dimension MeasureText(StringView text)
 	{
 		let cStr = text.ToScopeCStr!();
-		let size = MeasureTextEx(mFont, cStr, mFontSize, 0);
+		let size = MeasureTextEx(mFont, cStr, mFontSize, 2);
 		return .(size.x, size.y);
 	}
 
