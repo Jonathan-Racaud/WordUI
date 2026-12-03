@@ -5,7 +5,7 @@ namespace WordUI;
 // Stand-in renderer: indented dump of the current tree. Fully generic — a
 // user-defined component appears here through its Describe override without
 // the framework knowing it exists.
-extension WordUIApp
+extension App
 {
 	public void DumpTree(Widget w)
 	{

@@ -1,14 +1,14 @@
 FileVersion = 1
 
 [Project]
-Name = "WordUISDL"
-TargetType = "BeefLib"
+Name = "WordUI.SDL"
 
 [Dependencies]
 corlib = "*"
 WordUI = "*"
 SDL3_ttf-Beef = "*"
 SDL3-Beef = "*"
+corlib = "*"
 
 [Configs.Debug.Linux64]
 OtherLinkFlags = "$(LinkFlags) -lSDL3 -lSDL3_ttf"

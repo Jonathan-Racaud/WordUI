@@ -1,10 +1,10 @@
 FileVersion = 1
 
 [Project]
-Name = "WordUIRaylib"
-TargetType = "BeefLib"
+Name = "WordUI.Raylib"
 
 [Dependencies]
 corlib = "*"
 WordUI = "*"
 raylib-beef = "*"
+corlib = "*"

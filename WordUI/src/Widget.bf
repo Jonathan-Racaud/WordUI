@@ -24,10 +24,12 @@ public sealed class Widget
 	{
 		for (let c in Components)
 		{
-			let t = (T)c;
-			if (t != null)
-				return t;
+			if (c is T)
+			{
+				return (T)c;
+			}
 		}
+
 		return default;
 	}
 
@@ -65,9 +67,10 @@ public sealed class Widget
 	{
 		for (let p in Properties)
 		{
-			let t = (T)p;
-			if (t != null)
-				return t;
+			if (p is T)
+			{
+				return (T)p;
+			}
 		}
 
 		return default;
@@ -86,8 +89,12 @@ public sealed class Widget
 		for (let existing in Properties)
 		{
 			if (existing.GetType() == p.GetType())
-				Fail!(scope $"{Name} already has a {p.GetType().GetName(.. scope .())} property");
+			{
+				Properties.Remove(existing);
+				/*Fail!(scope $"{Name} already has a {p.GetType().GetName(.. scope .())} property");*/
+			}
 		}
+
 		Properties.Add(p);
 	}
 

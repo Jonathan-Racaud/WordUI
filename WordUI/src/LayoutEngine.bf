@@ -1,7 +1,7 @@
 using System;
-namespace WordUI.Obsolete.Core;
+namespace WordUI;
 
-class LayoutEngine
+public class LayoutEngine
 {
 	public void Run(Widget root, Rect available)
 	{
@@ -9,7 +9,7 @@ class LayoutEngine
 		ArrangeWidget(root, available);
 	}
 
-	Size MeasureWidget(Widget widget, Size constraints)
+	public static Dimension MeasureWidget(Widget widget, Dimension constraints)
 	{
 		let layout = widget.GetComponent<LayoutComponent>();
 

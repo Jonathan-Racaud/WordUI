@@ -1,4 +1,4 @@
-using RaylibBeef;
+/*using RaylibBeef;
 using static RaylibBeef.Raylib;
 
 namespace WordUI;
@@ -7,7 +7,7 @@ namespace WordUI;
 // its BeginDrawing/EndDrawing pair, then Draw inside that pair.
 public class RaylibBackend
 {
-	App mApp;
+	WordUIApp mApp;
 	RaylibPainter mPainter ~ delete _;
 	int32 mNowMs;
 	int32 mWidth;
@@ -16,7 +16,7 @@ public class RaylibBackend
 	float mMouseY;
 	bool mHasMouse;
 
-	public this(App app, Font font, float fontSize = 16)
+	public this(WordUIApp app, Font font, float fontSize = 16)
 	{
 		mApp = app;
 		mPainter = new RaylibPainter(font, fontSize);
@@ -101,4 +101,4 @@ public class RaylibBackend
 			result |= (int)KeyModifier.Super;
 		return result;
 	}
-}
+}*/

@@ -1,0 +1,11 @@
+FileVersion = 1
+
+[Project]
+Name = "WordUI.Dictionary"
+TargetType = "BeefLib"
+StartupObject = "WordUI.Dictionary.Program"
+DefaultNamespace = "WordUI"
+
+[Dependencies]
+corlib = "*"
+WordUI = "*"

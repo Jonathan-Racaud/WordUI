@@ -1,14 +1,12 @@
 FileVersion = 1
-ExtraPlatforms = ["Linux64"]
-
-[Workspace]
-StartupProject = "TodoApp"
 
 [Projects]
 WordUI = {Path = "WordUI"}
-WordUI.SDL = {Path = "WordUI.SDL"}
-WordUI.Raylib = {Path = "WordUI.Raylib"}
-SDL3_ttf-Beef = {Git = "https://github.com/SedulousWorks/SDL3_ttf-Beef"}
-SDL3-Beef = {Git = "https://github.com/SedulousWorks/SDL3-Beef"}
-TodoApp = {Path = "example/TodoApp"}
+"WordUI.Raylib" = {Path = "WordUI.Raylib"}
 raylib-beef = {Path = "libs/raylib-beef/raylib-beef"}
+
+[Configs.Test.Win32]
+ConfigSelections = {WordUI = {Config = "Test"}, corlib = {Config = "Debug"}}
+
+[Configs.Test.Win64]
+ConfigSelections = {WordUI = {Config = "Test"}, corlib = {Config = "Debug"}}

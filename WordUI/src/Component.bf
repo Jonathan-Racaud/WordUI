@@ -17,7 +17,7 @@ public interface DrawableComponent: Component
 
 public interface MeasurableComponent: Component
 {
-	public Size Measure(Widget owner, Size constraints);
+	public Dimension Measure(Widget owner, Dimension constraints);
 }
 
 public interface LayoutComponent: MeasurableComponent

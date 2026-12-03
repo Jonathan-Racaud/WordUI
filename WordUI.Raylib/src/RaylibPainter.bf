@@ -1,9 +1,10 @@
 using System;
 using System.Collections;
+
 using RaylibBeef;
 using static RaylibBeef.Raylib;
 
-namespace WordUI;
+namespace WordUI.Raylib;
 
 public class RaylibPainter : IPainter
 {
@@ -39,37 +40,37 @@ public class RaylibPainter : IPainter
 		}
 	}
 
-	public void FillRect(Rect rect, WordUI.Color color)
+	public void FillRect(Rect rect, WordUI.Couleur color)
 	{
 		DrawRectangleRec(ToRaylibRect(rect), ToRaylibColor(color));
 	}
 
-	public void FillRoundRect(Rect rect, float radius, WordUI.Color color)
+	public void FillRoundRect(Rect rect, float radius, WordUI.Couleur color)
 	{
 		float diameter = Math.Min(rect.Width, rect.Height);
 		float roundness = diameter > 0 ? Math.Clamp(radius * 2 / diameter, 0, 1) : 0;
 		DrawRectangleRounded(ToRaylibRect(rect), roundness, 8, ToRaylibColor(color));
 	}
 
-	public void DrawRect(Rect rect, WordUI.Color color)
+	public void DrawRect(Rect rect, WordUI.Couleur color)
 	{
 		DrawRectangleLinesEx(ToRaylibRect(rect), 1, ToRaylibColor(color));
 	}
 
-	public void DrawRoundRect(Rect rect, float radius, float width, WordUI.Color color)
+	public void DrawRoundRect(Rect rect, float radius, float width, WordUI.Couleur color)
 	{
 		float diameter = Math.Min(rect.Width, rect.Height);
 		float roundness = diameter > 0 ? Math.Clamp(radius * 2 / diameter, 0, 1) : 0;
 		DrawRectangleRoundedLinesEx(ToRaylibRect(rect), roundness, 8, width, ToRaylibColor(color));
 	}
 
-	public void DrawText(StringView text, float x, float y, WordUI.Color color)
+	public void DrawText(StringView text, float x, float y, WordUI.Couleur color)
 	{
 		let cStr = text.ToScopeCStr!();
-		DrawTextEx(mFont, cStr, Vector2(x, y), mFontSize, 0, ToRaylibColor(color));
+		DrawTextEx(mFont, cStr, Vector2(x, y), mFontSize, 2, ToRaylibColor(color));
 	}
 
-	public Size MeasureText(StringView text)
+	public Dimension MeasureText(StringView text)
 	{
 		let cStr = text.ToScopeCStr!();
 		let size = MeasureTextEx(mFont, cStr, mFontSize, 0);
@@ -99,7 +100,7 @@ public class RaylibPainter : IPainter
 		BeginScissorMode(x0, y0, x1 - x0, y1 - y0);
 	}
 
-	static RaylibBeef.Color ToRaylibColor(WordUI.Color color)
+	static RaylibBeef.Color ToRaylibColor(WordUI.Couleur color)
 	{
 		return .(color.R, color.G, color.B, color.A);
 	}

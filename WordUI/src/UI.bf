@@ -5,48 +5,37 @@ namespace WordUI;
 
 /// Public interface for users to build UI.
 /// Receives the extension that builds the UI vocabulary.
-public class WordUI
+/*public static class WordUI
 {
-	UIBuilder uiBuilder;
-	BumpAllocator alloc;
+	static UIBuilder uiBuilder;
+	static BumpAllocator alloc;
 
-	public this(WordUIApp instance)
-	{
-		uiBuilder = instance.[Friend]uiBuilder;
-		alloc = instance.[Friend]uiBuilder.[Friend]stackAlloc;
-	}
+	public static void Push(UIStackItem item) => uiBuilder.Push(item);
+	public static UIStackItem Pop() => uiBuilder.Pop();
+	public static UIStackItem Peek() => uiBuilder.Peek();
 
-	public void Push(UIStackItem item) => uiBuilder.Push(item);
-	public UIStackItem Pop() => uiBuilder.Pop();
-	public UIStackItem Peek() => uiBuilder.Peek();
+	public static void Str(StringView s) => Push(.Str(s));
+	public static void Number(int v) => Push(.Int(v));
+	public static void Number(float v) => Push(.Float(v));
+	public static void Bool(bool v) => Push(.Bool(v));
+	public static void Widget(Widget w) => Push(.Widget(w));
 
-	public void Str(StringView s) => Push(.Str(s));
-	public void Number(int v) => Push(.Int(v));
-	public void Number(float v) => Push(.Float(v));
-	public void Bool(bool v) => Push(.Bool(v));
-	public void Widget(Widget w) => Push(.Widget(w));
+	public static StringView PopStr() => uiBuilder.PopStr();
+	public static int PopInt() => uiBuilder.PopInt();
+	public static float PopFloat() => uiBuilder.PopFloat();
+	public static bool PopBool() => uiBuilder.PopBool();
+	public static Widget PopWidget() => uiBuilder.PopWidget();
 
-	public StringView PopStr() => uiBuilder.PopStr();
-	public int PopInt() => uiBuilder.PopInt();
-	public float PopFloat() => uiBuilder.PopFloat();
-	public bool PopBool() => uiBuilder.PopBool();
-	public Widget PopWidget() => uiBuilder.PopWidget();
-
-	public Widget CreateWidget(StringView name) => uiBuilder.CreateWidget(name);
-	public Widget Top() => uiBuilder.Top();
-	public T GetActiveComponent<T>() where T: Component => uiBuilder.GetActiveComponent<T>();
-	public void OpenContainer(String name) => uiBuilder.OpenContainer(name);
-	public void CloseContainer(String name) => uiBuilder.CloseContainer(name);
-	public void BuildContainer(String name, delegate void() build) => uiBuilder.BuildContainer(name, build);
-	public void OpenComponentScope(Component c) => uiBuilder.OpenComponentScope(c);
-	public void CloseComponentScope() => uiBuilder.CloseComponentScope();
-	public void ConfigureComponent<T>(T c, delegate void() configure) where T: Component => uiBuilder.ConfigureComponent(c, configure);
-	public void Attach(Component c) => uiBuilder.Attach(c);
-	public void Attach(Property p) => uiBuilder.Attach(p);
-	public void Attach(Behavior b) => uiBuilder.Attach(b);
-}
-
-static
-{
-	public static WordUI UI ~ delete _;
-}
+	public static Widget CreateWidget(StringView name) => uiBuilder.CreateWidget(name);
+	public static Widget Top() => uiBuilder.Top();
+	public static T GetActiveComponent<T>() where T: Component => uiBuilder.GetActiveComponent<T>();
+	public static void OpenContainer(String name) => uiBuilder.OpenContainer(name);
+	public static void CloseContainer(String name) => uiBuilder.CloseContainer(name);
+	public static void BuildContainer(String name, delegate void() build) => uiBuilder.BuildContainer(name, build);
+	public static void OpenComponentScope(Component c) => uiBuilder.OpenComponentScope(c);
+	public static void CloseComponentScope() => uiBuilder.CloseComponentScope();
+	public static void ConfigureComponent<T>(T c, delegate void() configure) where T: Component => uiBuilder.ConfigureComponent(c, configure);
+	public static void Attach(Component c) => uiBuilder.Attach(c);
+	public static void Attach(Property p) => uiBuilder.Attach(p);
+	public static void Attach(Behavior b) => uiBuilder.Attach(b);
+}*/
