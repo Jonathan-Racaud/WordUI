@@ -2,34 +2,30 @@ using System;
 
 namespace WordUI;
 
-class StackLayout: Component, LayoutComponent
+[Component("StackLayout")]
+class StackLayout: LayoutComponent
 {
-	public void Describe(String outStr)
-	{
-		outStr.Set("<StackLayout>");
-	}
-
 	static Orientation MainAxisOf(Widget w)
 	{
 		let o = w.GetProperty<OrientationProperty>();
-		/*if (o == null)
-			return .Horizontal;*/
+		if (o == null)
+			return .Horizontal;
 		return o.Value;
 	}
 
 	static float SpacingOf(Widget w)
 	{
 		let s = w.GetProperty<SpacingProperty>();
-		/*if (s == null)
-			return 0;*/
+		if (s == null)
+			return 0;
 		return (float)s.Value;
 	}
 
 	static Alignment AlignmentOf(Widget w)
 	{
 		let a = w.GetProperty<AlignmentProperty>();
-		/*if (a == null)
-			return .Start;*/
+		if (a == null)
+			return .Start;
 		return a.Value;
 	}
 
@@ -47,6 +43,14 @@ class StackLayout: Component, LayoutComponent
 		return d.Width;
 	}
 
+	static Padding PaddingOf(Widget w)
+	{
+		let p = w.GetProperty<PaddingProperty>();
+		if (p == null)
+			return .(0,0,0,0);
+		return p.Value;
+	}
+
 	static Dimension MeasureChild(Widget child, Dimension content)
 	{
 		let intrinsic = LayoutEngine.MeasureWidget(child, content);
@@ -55,36 +59,28 @@ class StackLayout: Component, LayoutComponent
 		float height = intrinsic.Height;
 
 		let widthProp = child.GetProperty<WidthProperty>();
-		/*if (widthProp != null)*/
-		width = widthProp.Value.Apply(intrinsic.Width, content.Width);
+		if (widthProp != null)
+			width = widthProp.Value.Apply(intrinsic.Width, content.Width);
 
 		let heightProp = child.GetProperty<HeightProperty>();
-		/*if (heightProp != null)*/
-		height = heightProp.Value.Apply(intrinsic.Height, content.Height);
+		if (heightProp != null)
+			height = heightProp.Value.Apply(intrinsic.Height, content.Height);
 
 		return .(width, height);
 	}
 
 	public Dimension Measure(Widget owner, Dimension constraints)
 	{
-		let children = owner.GetComponent<Children>();
+		let children = owner.GetComponent<ChildrenComponent>();
 
-		Orientation main = MainAxisOf(owner);
-		float spacing = SpacingOf(owner);
+		var main = MainAxisOf(owner);
+		var spacing = SpacingOf(owner);
+		let pad = PaddingOf(owner);
 
-		let pad = owner.GetProperty<PaddingProperty>();
 		float padL = pad.Left;
 		float padT = pad.Top;
 		float padR = pad.Right;
 		float padB = pad.Bottom;
-
-		/*if (pad != null)
-		{
-			padL = pad.Left;
-			padT = pad.Top;
-			padR = pad.Right;
-			padB = pad.Bottom;
-		}*/
 
 		float contentWidth = constraints.Width - (padL + padR);
 		if (contentWidth < 0)
@@ -123,27 +119,19 @@ class StackLayout: Component, LayoutComponent
 
 	public void Arrange(Widget owner, Rect bounds)
 	{
-		let children = owner.GetComponent<Children>();
+		let children = owner.GetComponent<ChildrenComponent>();
 		if (children == null)
 			return;
 
-		Orientation main = MainAxisOf(owner);
-		float spacing = SpacingOf(owner);
-		Alignment align = AlignmentOf(owner);
+		var main = MainAxisOf(owner);
+		var spacing = SpacingOf(owner);
+		var align = AlignmentOf(owner);
+		let pad = PaddingOf(owner);
 
-		let pad = owner.GetProperty<PaddingProperty>();
 		float padL = pad.Left;
 		float padT = pad.Top;
 		float padR = pad.Right;
 		float padB = pad.Bottom;
-
-		/*if (pad != null)
-		{
-			padL = pad.Left;
-			padT = pad.Top;
-			padR = pad.Right;
-			padB = pad.Bottom;
-		}*/
 
 		float contentWidth = bounds.Width - (padL + padR);
 		if (contentWidth < 0)

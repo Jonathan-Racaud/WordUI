@@ -1,20 +1,16 @@
 using System;
 namespace WordUI;
 
-public class PositionProperty: Property,
-	this(float X, float Y)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Position X={X} Y={Y}>");
-	}
-}
+public struct Position: this(float X, float Y);
+
+[Property<Position>("Position")]
+public class PositionProperty {}
 
 extension WordUI
 {
 	public static void Position(float x, float y)
 	{
-		Attach(new PositionProperty(x, y));
+		Attach(new PositionProperty(.(x, y)));
 	}
 
 	/*public static void X(float value)

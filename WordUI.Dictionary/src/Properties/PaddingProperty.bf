@@ -2,20 +2,16 @@ using System;
 
 namespace WordUI;
 
-class PaddingProperty: Property,
-	this(float Left, float Top, float Right, float Bottom)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Padding Left={Left} Top={Top} Right={Right} Bottom={Bottom}>");
-	}
-}
+struct Padding: this(float Left, float Top, float Right, float Bottom);
+
+[Property<Padding>("Padding")]
+class PaddingProperty {}
 
 extension WordUI
 {
-	public static void Padding(float left = 0, float top = 0, float right = 0, float bottom = 0)
+	public static void Padding(Padding padding)
 	{
-		Attach(new PaddingProperty(left, top, right, bottom));
+		Attach(new PaddingProperty(padding));
 	}
 
 	/*public static void PaddingLeft(float value)

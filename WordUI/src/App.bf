@@ -12,8 +12,8 @@ public abstract class App
 	Widget root;
 	LayoutEngine layoutEngine = new .() ~ delete _;
 
-	UIStack currentFrameStack;
-	UIStack lastFrameStack = null;
+	OpStack currentFrameStack;
+	OpStack lastFrameStack = null;
 
 	public abstract void Run();
 	public abstract void UI();
@@ -32,21 +32,21 @@ public abstract class App
 		}
 
 		currentFrameStack.Clear();
+		delete root;
 	}
 
 	protected void RunUI()
 	{
-		BuildUIStack();
+		RecordUIStack();
 
 		if (IsNewUI())
 		{
-			//BuildUITree();
-			//LayoutUITree();
-
-			Console.WriteLine("New UI");
+			delete root;
+			root = WordUI.Build(currentFrameStack);
+			layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
 		}
 
-		/*RenderUITree();*/
+		RenderUI();
 
 		lastFrameStack = currentFrameStack;
 	}
@@ -68,33 +68,31 @@ public abstract class App
 			let lastElem = lastFrameStack.At(i);
 			let currentElem = currentFrameStack.At(i);
 
-			if (lastElem case .Widget(let a) && currentElem case .Widget(let b))
+			if (lastElem case .Obj(let a) && currentElem case .Obj(let b))
 			{
-				if (a != b) return true;
+				if (a.GetType() != b.GetType())
+				{
+					return true;
+				}
+			}
+
+			if (lastElem != currentElem)
+			{
+				return true;
 			}
 		}
 
 		return false;
 	}
 
-	protected void BuildUIStack()
+	protected void RecordUIStack()
 	{
-		WordUI.Begin();
+		WordUI.BeginRecord();
 		UI();
-		currentFrameStack = WordUI.End();
+		currentFrameStack = WordUI.EndRecord();
 	}
 
-	protected void BuildUITree()
-	{
-
-	}
-
-	protected void LayoutUITree()
-	{
-		layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
-	}
-
-	protected void RenderUITree()
+	protected void RenderUI()
 	{
 		if (Painter == null)
 		{
@@ -118,7 +116,7 @@ public abstract class App
 			}
 		}
 
-		let children = widget.GetComponent<Children>();
+		let children = widget.GetComponent<ChildrenComponent>();
 		if (children != null)
 		{
 			for (let child in children.Items)

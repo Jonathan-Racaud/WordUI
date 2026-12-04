@@ -45,7 +45,7 @@ public class LayoutEngine
 
 		layout.Arrange(widget, bounds);
 
-		let children = widget.GetComponent<Children>();
+		let children = widget.GetComponent<ChildrenComponent>();
 
 		if (children == null)
 		    return;

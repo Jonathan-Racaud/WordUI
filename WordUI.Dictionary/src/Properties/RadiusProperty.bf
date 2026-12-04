@@ -1,14 +1,8 @@
 using System;
 namespace WordUI;
 
-class RadiusProperty: Property,
-	this(int Value)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Radius Value={Value}>");
-	}
-}
+[Property<int>("Radius")]
+class RadiusProperty {}
 
 extension WordUI
 {

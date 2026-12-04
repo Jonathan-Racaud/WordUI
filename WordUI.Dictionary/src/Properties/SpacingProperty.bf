@@ -1,14 +1,8 @@
 using System;
 namespace WordUI;
 
-class SpacingProperty: Property,
-	this(int Value)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Spacing Value={Value}>");
-	}
-}
+[Property<int>("Spacing")]
+class SpacingProperty {}
 
 extension WordUI
 {

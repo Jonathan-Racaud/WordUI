@@ -84,7 +84,7 @@ extension App
 		if (!props.IsEmpty)
 			line.Append(scope $"{props}");
 
-		let kids = w.GetComponent<Children>();
+		let kids = w.GetComponent<ChildrenComponent>();
 		if (kids != null)
 		{
 			Console.WriteLine(scope $"{line}>");

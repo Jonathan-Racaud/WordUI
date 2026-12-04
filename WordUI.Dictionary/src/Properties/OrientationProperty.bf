@@ -7,14 +7,8 @@ enum Orientation
 	Vertical
 }
 
-class OrientationProperty: Property,
-	this(Orientation Value)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Orientation Value={Value}>");
-	}
-}
+[Property<Orientation>("Orientation")]
+class OrientationProperty {}
 
 extension WordUI
 {

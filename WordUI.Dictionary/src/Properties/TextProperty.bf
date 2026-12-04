@@ -2,18 +2,13 @@ using System;
 
 namespace WordUI;
 
-class TextProperty: Property,
-	this(StringView Value)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Text Value=\"{Value}\">");
-	}
-}
+[PropertyString("Text")]
+public class TextProperty {}
 
 extension WordUI
 {
-	public static void Text(StringView value)
+	public static void Text(StringView value) => Text(scope String(value));
+	public static void Text(String value)
 	{
 		Attach(new TextProperty(value));
 	}

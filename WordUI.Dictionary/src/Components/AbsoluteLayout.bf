@@ -1,13 +1,9 @@
 using System;
 namespace WordUI.Components;
 
-class AbsoluteLayout: Component, LayoutComponent
+[Component("Absolute")]
+class AbsoluteLayout: LayoutComponent
 {
-	public void Describe(String outStr)
-	{
-		outStr.Set("<AbsoluteLayout>");
-	}
-
 	static Dimension ResolveChildSize(Widget child, Dimension available)
 	{
 		let intrinsic = LayoutEngine.MeasureWidget(child, available);
@@ -16,19 +12,19 @@ class AbsoluteLayout: Component, LayoutComponent
 		float height = intrinsic.Height;
 
 		let widthProp = child.GetProperty<WidthProperty>();
-		/*if (widthProp != null)*/
-		width = widthProp.Value.Apply(intrinsic.Width, available.Width);
+		if (widthProp != null)
+			width = widthProp.Value.Apply(intrinsic.Width, available.Width);
 
 		let heightProp = child.GetProperty<HeightProperty>();
-		/*if (heightProp != null)*/
-		height = heightProp.Value.Apply(intrinsic.Height, available.Height);
+		if (heightProp != null)
+			height = heightProp.Value.Apply(intrinsic.Height, available.Height);
 
 		return .(width, height);
 	}
 
 	public Dimension Measure(Widget owner, Dimension constraints)
 	{
-		let children = owner.GetComponent<Children>();
+		let children = owner.GetComponent<ChildrenComponent>();
 
 		if (children == null)
 			return .(0, 0);
@@ -41,8 +37,8 @@ class AbsoluteLayout: Component, LayoutComponent
 			let position = child.GetProperty<PositionProperty>();
 			let size = ResolveChildSize(child, constraints);
 
-			width = Math.Max(width, position.X + size.Width);
-			height = Math.Max(height, position.Y + size.Height);
+			width = Math.Max(width, position.Value.X + size.Width);
+			height = Math.Max(height, position.Value.Y + size.Height);
 		}
 
 		return .(
@@ -53,7 +49,7 @@ class AbsoluteLayout: Component, LayoutComponent
 
 	public void Arrange(Widget owner, Rect bounds)
 	{
-		let children = owner.GetComponent<Children>();
+		let children = owner.GetComponent<ChildrenComponent>();
 
 		if (children == null)
 			return;
@@ -64,8 +60,8 @@ class AbsoluteLayout: Component, LayoutComponent
 			let size = ResolveChildSize(child, .(bounds.Width, bounds.Height));
 
 			child.Bounds = .(
-				bounds.X + position.X,
-				bounds.Y + position.Y,
+				bounds.X + position.Value.X,
+				bounds.Y + position.Value.Y,
 				size.Width,
 				size.Height
 			);

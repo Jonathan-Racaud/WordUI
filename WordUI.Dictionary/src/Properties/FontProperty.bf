@@ -2,14 +2,8 @@ using System;
 
 namespace WordUI;
 
-class FontProperty: Property,
-	this(int Size)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Font Size={Size}>");
-	}
-}
+[Property<int>("Font")]
+class FontProperty {}
 
 extension WordUI
 {

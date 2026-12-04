@@ -31,23 +31,11 @@ enum Sizing
 	}
 }
 
-class WidthProperty: Property,
-	this(Sizing Value)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Width Value={Value}>");
-	}
-}
+[Property<Sizing>("Width")]
+class WidthProperty {}
 
-class HeightProperty: Property,
-	this(Sizing Value)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Height Value={Value}>");
-	}
-}
+[Property<Sizing>("Height")]
+class HeightProperty {}
 
 extension WordUI
 {

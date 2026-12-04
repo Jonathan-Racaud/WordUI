@@ -2,13 +2,9 @@ using System;
 
 namespace WordUI;
 
+[Component("Background")]
 class BackgroundComponent: DrawableComponent
 {
-	public void Describe(String outStr)
-	{
-		outStr.Set("<BackgroundComponent>");
-	}
-
 	public void DrawBackground(IPainter painter, Widget widget, Rect bounds)
 	{
 		var color = widget.GetProperty<ColorProperty>();

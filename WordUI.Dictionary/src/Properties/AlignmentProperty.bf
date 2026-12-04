@@ -9,14 +9,8 @@ enum Alignment
 	Stretch
 }
 
-class AlignmentProperty: Property,
-	this(Alignment Value)
-{
-	public void Describe(String buf)
-	{
-		buf.Append(scope $"<Alignment Value={Value}>");
-	}
-}
+[Property<Alignment>("Alignment")]
+class AlignmentProperty {}
 
 extension WordUI
 {
