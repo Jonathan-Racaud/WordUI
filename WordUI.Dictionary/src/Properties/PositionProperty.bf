@@ -6,7 +6,7 @@ public class PositionProperty: Property,
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" X={X} Y={Y}");
+		buf.Append(scope $"<Position X={X} Y={Y}>");
 	}
 }
 
@@ -14,10 +14,10 @@ extension WordUI
 {
 	public static void Position(float x, float y)
 	{
-		Attach(new:alloc PositionProperty(x, y));
+		Attach(new PositionProperty(x, y));
 	}
 
-	public static void X(float value)
+	/*public static void X(float value)
 	{
 		Top().RequireProperty<PositionProperty>("PositionProperty").X = value;
 	}
@@ -25,5 +25,5 @@ extension WordUI
 	public static void Y(float value)
 	{
 		Top().RequireProperty<PositionProperty>("PositionProperty").Y = value;
-	}
+	}*/
 }

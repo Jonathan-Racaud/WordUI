@@ -5,16 +5,16 @@ namespace WordUI;
 
 public sealed class Widget
 {
-	public StringView Name;
+	public String Name = new .() ~ delete _;
 	public Rect Bounds;
 
-	public List<Component> Components { get; private set; }
-	public List<Property> Properties { get; private set; }
-	public List<Behavior> Behaviors { get; private set; }
+	public List<Component> Components { get; private set; } ~ DeleteContainerAndItems!(_);
+	public List<Property> Properties { get; private set; } ~ DeleteContainerAndItems!(_);
+	public List<Behavior> Behaviors { get; private set; } ~ DeleteContainerAndItems!(_);
 
-	public this(String name, List<Component> components, List<Property> properties, List<Behavior> behaviors)
+	public this(StringView name, List<Component> components, List<Property> properties, List<Behavior> behaviors)
 	{
-		Name = name;
+		Name.Set(name);
 		Components = components;
 		Properties = properties;
 		Behaviors = behaviors;
@@ -55,19 +55,26 @@ public sealed class Widget
 
 	public void AttachComponent(Component c)
 	{
-		for (let existing in Components)
+		for (let i in 0..<Components.Count)
 		{
+			var existing = Components[i];
+
 			if (existing.GetType() == c.GetType())
-				Fail!(scope $"{Name} already has a {c.GetType().GetName(.. scope .())} component");
+			{
+				delete existing;
+				Components[i] = c;
+				return;
+			}
 		}
+
 		Components.Add(c);
 	}
 
-	public T GetProperty<T>() where T : Property
+	public T GetProperty<T>() where T: Property
 	{
 		for (let p in Properties)
 		{
-			if (p is T)
+			if (p.GetType() == typeof(T))
 			{
 				return (T)p;
 			}
@@ -76,22 +83,25 @@ public sealed class Widget
 		return default;
 	}
 
-	public T RequireProperty<T>(StringView word) where T : Property
+	/*public T? RequireProperty<T>(StringView word) where T : Property?
 	{
 		let t = GetProperty<T>();
 		if (t == null)
 			Fail!(scope $"{Name} has no {typeof(T).GetName(.. scope .())} property — {word} does not apply to it");
 		return t;
-	}
+	}*/
 
 	public void AttachProperty(Property p)
 	{
-		for (let existing in Properties)
+		for (let i in 0..<Properties.Count)
 		{
+			var existing = Properties[i];
+
 			if (existing.GetType() == p.GetType())
 			{
-				Properties.Remove(existing);
-				/*Fail!(scope $"{Name} already has a {p.GetType().GetName(.. scope .())} property");*/
+				delete existing;
+				Properties[i] = p;
+				return;
 			}
 		}
 
@@ -102,11 +112,13 @@ public sealed class Widget
 	{
 		for (let b in Behaviors)
 		{
-			let t = b as T;
-			if (t != null)
-				return t;
+			if (b is T)
+			{
+				return (T)b;
+			}
 		}
-		return null;
+
+		return default;
 	}
 
 	public T RequireBehavior<T>(StringView word) where T : Behavior
@@ -126,4 +138,79 @@ public sealed class Widget
 		}
 		Behaviors.Add(b);
 	}
+
+	public static bool operator ==(Widget lhs, Widget rhs)
+	{
+		if (lhs.Name != rhs.Name)
+		{
+			return false;
+		}
+
+		if (lhs.Components.Count != rhs.Components.Count)
+		{
+			return false;
+		}
+
+		if (lhs.Properties.Count != rhs.Properties.Count)
+		{
+			return false;
+		}
+
+		if (lhs.Behaviors.Count != rhs.Behaviors.Count)
+		{
+			return false;
+		}
+
+		for (let i in 0..<lhs.Components.Count)
+		{
+			let lhsComp = lhs.Components[i];
+			let rhsComp = rhs.Components[i];
+
+			if (lhsComp.GetType() != rhsComp.GetType())
+			{
+				return false;
+			}
+
+			if (lhsComp.Describe(..scope .()) != rhsComp.Describe(..scope .()))
+			{
+				return false;
+			}
+		}
+
+		for (let i in 0..<lhs.Properties.Count)
+		{
+			let lhsProp = lhs.Properties[i];
+			let rhsProp = rhs.Properties[i];
+
+			if (lhsProp.GetType() != rhsProp.GetType())
+			{
+				return false;
+			}
+
+			if (lhsProp.Describe(..scope .()) != rhsProp.Describe(..scope .()))
+			{
+				return false;
+			}
+		}
+
+		for (let i in 0..<lhs.Behaviors.Count)
+		{
+			let lhsBeh = lhs.Behaviors[i];
+			let rhsBeh = rhs.Behaviors[i];
+
+			if (lhsBeh.GetType() != rhsBeh.GetType())
+			{
+				return false;
+			}
+
+			if (lhsBeh.Describe(..scope .()) != rhsBeh.Describe(..scope .()))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	public static bool operator !=(Widget lhs, Widget rhs) => !(lhs == rhs);
 }

@@ -5,7 +5,7 @@ class AbsoluteLayout: Component, LayoutComponent
 {
 	public void Describe(String outStr)
 	{
-		outStr.Append("");
+		outStr.Set("<AbsoluteLayout>");
 	}
 
 	static Dimension ResolveChildSize(Widget child, Dimension available)
@@ -16,12 +16,12 @@ class AbsoluteLayout: Component, LayoutComponent
 		float height = intrinsic.Height;
 
 		let widthProp = child.GetProperty<WidthProperty>();
-		if (widthProp != null)
-			width = widthProp.Value.Apply(intrinsic.Width, available.Width);
+		/*if (widthProp != null)*/
+		width = widthProp.Value.Apply(intrinsic.Width, available.Width);
 
 		let heightProp = child.GetProperty<HeightProperty>();
-		if (heightProp != null)
-			height = heightProp.Value.Apply(intrinsic.Height, available.Height);
+		/*if (heightProp != null)*/
+		height = heightProp.Value.Apply(intrinsic.Height, available.Height);
 
 		return .(width, height);
 	}
@@ -38,7 +38,7 @@ class AbsoluteLayout: Component, LayoutComponent
 
 		for (let child in children.Items)
 		{
-			let position = child.RequireProperty<PositionProperty>("AbsoluteLayout");
+			let position = child.GetProperty<PositionProperty>();
 			let size = ResolveChildSize(child, constraints);
 
 			width = Math.Max(width, position.X + size.Width);
@@ -60,7 +60,7 @@ class AbsoluteLayout: Component, LayoutComponent
 
 		for (let child in children.Items)
 		{
-			let position = child.RequireProperty<PositionProperty>("AbsoluteLayout");
+			let position = child.GetProperty<PositionProperty>();
 			let size = ResolveChildSize(child, .(bounds.Width, bounds.Height));
 
 			child.Bounds = .(

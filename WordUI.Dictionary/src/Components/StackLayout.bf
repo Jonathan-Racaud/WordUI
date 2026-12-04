@@ -6,29 +6,30 @@ class StackLayout: Component, LayoutComponent
 {
 	public void Describe(String outStr)
 	{
+		outStr.Set("<StackLayout>");
 	}
 
 	static Orientation MainAxisOf(Widget w)
 	{
 		let o = w.GetProperty<OrientationProperty>();
-		if (o == null)
-			return .Horizontal;
+		/*if (o == null)
+			return .Horizontal;*/
 		return o.Value;
 	}
 
 	static float SpacingOf(Widget w)
 	{
 		let s = w.GetProperty<SpacingProperty>();
-		if (s == null)
-			return 0;
+		/*if (s == null)
+			return 0;*/
 		return (float)s.Value;
 	}
 
 	static Alignment AlignmentOf(Widget w)
 	{
 		let a = w.GetProperty<AlignmentProperty>();
-		if (a == null)
-			return .Start;
+		/*if (a == null)
+			return .Start;*/
 		return a.Value;
 	}
 
@@ -54,12 +55,12 @@ class StackLayout: Component, LayoutComponent
 		float height = intrinsic.Height;
 
 		let widthProp = child.GetProperty<WidthProperty>();
-		if (widthProp != null)
-			width = widthProp.Value.Apply(intrinsic.Width, content.Width);
+		/*if (widthProp != null)*/
+		width = widthProp.Value.Apply(intrinsic.Width, content.Width);
 
 		let heightProp = child.GetProperty<HeightProperty>();
-		if (heightProp != null)
-			height = heightProp.Value.Apply(intrinsic.Height, content.Height);
+		/*if (heightProp != null)*/
+		height = heightProp.Value.Apply(intrinsic.Height, content.Height);
 
 		return .(width, height);
 	}
@@ -72,17 +73,18 @@ class StackLayout: Component, LayoutComponent
 		float spacing = SpacingOf(owner);
 
 		let pad = owner.GetProperty<PaddingProperty>();
-		float padL = 0;
-		float padT = 0;
-		float padR = 0;
-		float padB = 0;
-		if (pad != null)
+		float padL = pad.Left;
+		float padT = pad.Top;
+		float padR = pad.Right;
+		float padB = pad.Bottom;
+
+		/*if (pad != null)
 		{
 			padL = pad.Left;
 			padT = pad.Top;
 			padR = pad.Right;
 			padB = pad.Bottom;
-		}
+		}*/
 
 		float contentWidth = constraints.Width - (padL + padR);
 		if (contentWidth < 0)
@@ -130,17 +132,18 @@ class StackLayout: Component, LayoutComponent
 		Alignment align = AlignmentOf(owner);
 
 		let pad = owner.GetProperty<PaddingProperty>();
-		float padL = 0;
-		float padT = 0;
-		float padR = 0;
-		float padB = 0;
-		if (pad != null)
+		float padL = pad.Left;
+		float padT = pad.Top;
+		float padR = pad.Right;
+		float padB = pad.Bottom;
+
+		/*if (pad != null)
 		{
 			padL = pad.Left;
 			padT = pad.Top;
 			padR = pad.Right;
 			padB = pad.Bottom;
-		}
+		}*/
 
 		float contentWidth = bounds.Width - (padL + padR);
 		if (contentWidth < 0)

@@ -12,6 +12,9 @@ public abstract class App
 	Widget root;
 	LayoutEngine layoutEngine = new .() ~ delete _;
 
+	UIStack currentFrameStack;
+	UIStack lastFrameStack = null;
+
 	public abstract void Run();
 	public abstract void UI();
 	public abstract void Resize();
@@ -27,29 +30,71 @@ public abstract class App
 		{
 			App.Instance = null;
 		}
+
+		currentFrameStack.Clear();
 	}
 
 	protected void RunUI()
 	{
-		BuildUI();
-		LayoutUI();
-		RenderUI();
+		BuildUIStack();
+
+		if (IsNewUI())
+		{
+			//BuildUITree();
+			//LayoutUITree();
+
+			Console.WriteLine("New UI");
+		}
+
+		/*RenderUITree();*/
+
+		lastFrameStack = currentFrameStack;
 	}
 
-	protected void BuildUI()
+	protected bool IsNewUI()
 	{
-		root = null;
+		if (lastFrameStack == null)
+		{
+			return true;
+		}
+
+		if (lastFrameStack.Count != currentFrameStack.Count)
+		{
+			return true;
+		}
+
+		for (let i in 0..<currentFrameStack.Count)
+		{
+			let lastElem = lastFrameStack.At(i);
+			let currentElem = currentFrameStack.At(i);
+
+			if (lastElem case .Widget(let a) && currentElem case .Widget(let b))
+			{
+				if (a != b) return true;
+			}
+		}
+
+		return false;
+	}
+
+	protected void BuildUIStack()
+	{
 		WordUI.Begin();
 		UI();
-		root = WordUI.End();
+		currentFrameStack = WordUI.End();
 	}
 
-	protected void LayoutUI()
+	protected void BuildUITree()
+	{
+
+	}
+
+	protected void LayoutUITree()
 	{
 		layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
 	}
 
-	protected void RenderUI()
+	protected void RenderUITree()
 	{
 		if (Painter == null)
 		{
@@ -65,9 +110,11 @@ public abstract class App
 		{
 			if (component is DrawableComponent)
 			{
-				(component as DrawableComponent).DrawBackground(Painter, widget, widget.Bounds);
-				(component as DrawableComponent).DrawContent(Painter, widget, widget.Bounds);
-				(component as DrawableComponent).DrawForeground(Painter, widget, widget.Bounds);
+				let drawable = (component as DrawableComponent);
+
+				drawable.DrawBackground(Painter, widget, widget.Bounds);
+				drawable.DrawContent(Painter, widget, widget.Bounds);
+				drawable.DrawForeground(Painter, widget, widget.Bounds);
 			}
 		}
 

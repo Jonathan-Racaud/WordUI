@@ -11,7 +11,7 @@ extension WordUI
 	public static void Absolute_()
 	{
 		CreateWidget(absoluteName);
-		Attach(new:alloc AbsoluteLayout());
+		Attach(new AbsoluteLayout());
 		CloseContainer(absoluteName);
 	}
 

@@ -16,6 +16,6 @@ extension WordUI
 	public static void Button(StringView text)
 	{
 		Button();
-		Text(new:alloc .(text));
+		Text(text);
 	}
 }

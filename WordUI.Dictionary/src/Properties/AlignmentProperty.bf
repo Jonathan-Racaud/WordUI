@@ -14,7 +14,7 @@ class AlignmentProperty: Property,
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" {Value}");
+		buf.Append(scope $"<Alignment Value={Value}>");
 	}
 }
 
@@ -22,15 +22,6 @@ extension WordUI
 {
 	public static void Alignment(Alignment value)
 	{
-		let w = Top();
-
-		if (w.GetProperty<AlignmentProperty>() == null)
-		{
-			w.AttachProperty(new:alloc AlignmentProperty(value));
-		}
-		else
-		{
-			w.RequireProperty<AlignmentProperty>("AlignmentProperty").Value = value;
-		}
+		Attach(new AlignmentProperty(value));
 	}
 }

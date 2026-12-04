@@ -81,4 +81,8 @@ class UIStack
 	public int Count => stack.Count;
 	public UIStackItem At(int i) => stack[i];
 	public void RemoveRange(int index, int count) => stack.RemoveRange(index, count);
+	public void Clear()
+	{
+		ClearAndDisposeItems!(stack);
+	}
 }

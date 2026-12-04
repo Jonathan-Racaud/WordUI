@@ -4,26 +4,17 @@ namespace WordUI;
 
 class BackgroundComponent: DrawableComponent
 {
-	public void Describe(String outStr) => NOP!();
+	public void Describe(String outStr)
+	{
+		outStr.Set("<BackgroundComponent>");
+	}
 
 	public void DrawBackground(IPainter painter, Widget widget, Rect bounds)
 	{
 		var color = widget.GetProperty<ColorProperty>();
 		let radius = widget.GetProperty<RadiusProperty>();
 
-		if (color == null)
-		{
-			color = scope:: .(.White);
-		}
-
-		if (radius != null)
-		{
-			painter.FillRoundRect(bounds, radius.Value, color.Value);
-		}
-		else
-		{
-			painter.FillRect(bounds, color.Value);
-		}
+		painter.FillRoundRect(bounds, radius.Value, color.Value);
 	}
 
 	public void DrawContent(IPainter painter, Widget widget, Rect bounds)
@@ -41,6 +32,6 @@ extension WordUI
 {
 	public static void Background(delegate void() configure)
 	{
-		ConfigureComponent(new:alloc BackgroundComponent(), configure);
+		ConfigureComponent(new BackgroundComponent(), configure);
 	}
 }

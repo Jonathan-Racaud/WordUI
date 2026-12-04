@@ -10,8 +10,8 @@ extension WordUI
 		let value = PopStr();
 
 		CreateWidget(labelName);
-		Attach(new:alloc TextComponent());
-		Text(new:alloc .(value));
+		Attach(new TextComponent());
+		Text(value);
 		Font(12);
 		Sizing(.Unconstrained, .Unconstrained);
 		Position(0, 0);

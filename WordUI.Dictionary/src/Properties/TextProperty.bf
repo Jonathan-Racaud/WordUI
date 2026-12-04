@@ -3,18 +3,18 @@ using System;
 namespace WordUI;
 
 class TextProperty: Property,
-	this(String Value)
+	this(StringView Value)
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" Value=\"{Value}\"");
+		buf.Append(scope $"<Text Value=\"{Value}\">");
 	}
 }
 
 extension WordUI
 {
-	public static void Text(String value)
+	public static void Text(StringView value)
 	{
-		Attach(new:alloc TextProperty(value));
+		Attach(new TextProperty(value));
 	}
 }

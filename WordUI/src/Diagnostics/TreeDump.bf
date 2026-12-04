@@ -41,7 +41,7 @@ extension App
 		}
 
 		// Properties (pure data)
-		for (let p in w.Properties)
+		/*for (let p in w.Properties)
 		{
 			let d = scope String();
 			p.Describe(d);
@@ -51,7 +51,7 @@ extension App
 				if (!props.IsEmpty) props.Append(' ');
 				props.Append(d);
 			}
-		}
+		}*/
 
 		// Behaviors (event handlers)
 		for (let b in w.Behaviors)

@@ -6,7 +6,7 @@ class ColorProperty: Property,
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" {Value}");
+		buf.Append(scope $"<Couleur Value={Value}>");
 	}
 }
 
@@ -14,15 +14,6 @@ extension WordUI
 {
 	public static void Colour(Couleur value)
 	{
-		let w = Top();
-
-		if (w.GetProperty<ColorProperty>() == null)
-		{
-			w.AttachProperty(new:alloc ColorProperty(value));
-		}
-		else
-		{
-			w.RequireProperty<ColorProperty>("ColorProperty").Value = value;
-		}
+		Attach(new ColorProperty(value));
 	}
 }

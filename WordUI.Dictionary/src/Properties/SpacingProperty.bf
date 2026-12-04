@@ -6,7 +6,7 @@ class SpacingProperty: Property,
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" {Value}");
+		buf.Append(scope $"<Spacing Value={Value}>");
 	}
 }
 
@@ -14,15 +14,6 @@ extension WordUI
 {
 	public static void Spacing(int value)
 	{
-		let w = Top();
-
-		if (w.GetProperty<SpacingProperty>() == null)
-		{
-			w.AttachProperty(new:alloc SpacingProperty(value));
-		}
-		else
-		{
-			w.RequireProperty<SpacingProperty>("SpacingProperty").Value = value;
-		}
+		Attach(new SpacingProperty(value));
 	}
 }

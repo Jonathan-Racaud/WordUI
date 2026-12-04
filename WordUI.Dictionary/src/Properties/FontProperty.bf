@@ -7,19 +7,14 @@ class FontProperty: Property,
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" Size={Size}");
+		buf.Append(scope $"<Font Size={Size}>");
 	}
 }
 
 extension WordUI
 {
-	public static void FontSize(int value)
-	{
-		Top().RequireProperty<FontProperty>("FontProperty").Size = value;
-	}
-
 	public static void Font(int size)
 	{
-		Attach(new:alloc FontProperty(size));
+		Attach(new FontProperty(size));
 	}
 }

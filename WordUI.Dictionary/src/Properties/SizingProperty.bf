@@ -36,7 +36,7 @@ class WidthProperty: Property,
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" {Value}");
+		buf.Append(scope $"<Width Value={Value}>");
 	}
 }
 
@@ -45,7 +45,7 @@ class HeightProperty: Property,
 {
 	public void Describe(String buf)
 	{
-		buf.Append(scope $" {Value}");
+		buf.Append(scope $"<Height Value={Value}>");
 	}
 }
 
@@ -53,30 +53,12 @@ extension WordUI
 {
 	public static void Width(Sizing value)
 	{
-		let w = Top();
-
-		if (w.GetProperty<WidthProperty>() == null)
-		{
-			w.AttachProperty(new:alloc WidthProperty(value));
-		}
-		else
-		{
-			w.RequireProperty<WidthProperty>("WidthProperty").Value = value;
-		}
+		Attach(new WidthProperty(value));
 	}
 
 	public static void Height(Sizing value)
 	{
-		let w = Top();
-
-		if (w.GetProperty<HeightProperty>() == null)
-		{
-			w.AttachProperty(new:alloc HeightProperty(value));
-		}
-		else
-		{
-			w.RequireProperty<HeightProperty>("HeightProperty").Value = value;
-		}
+		Attach(new HeightProperty(value));
 	}
 
 	public static void Sizing(Sizing? width = null, Sizing? height = null)
