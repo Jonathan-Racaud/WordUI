@@ -45,9 +45,21 @@ public static class WordUI
 
 	//----- Op Stack Operations
 	public static void 			Push(Op item) => stackBuffer.Current.Push(item);
+
+	/// Creates a String copy of the StringView `val` and pushes it onto the OpStack
 	public static void			Value(StringView val) => stackBuffer.Current.Push(val);
+
+	/// When `val` is an Object, it creates a copy and pushes it onto the OpStack.
+	/// ValueTypes are either copied or a reference is used without incurring any new allocation.
+	/// The original object is not owned nor managed by the OpStack.
 	public static void			Value<T>(T val) where T: Object => stackBuffer.Current.Push(val);
-	public static void			Value<T>(T val) where T: ValueType => Push(.Value(Variant.Create(val)));
+
+	/// When `val` is an Object, it creates a copy and pushes it onto the OpStack.
+	/// ValueTypes are either copied or a reference is used without incurring any new allocation.
+	/// The original object is not owned nor managed by the OpStack.
+	public static void			Value<T>(T val) where T: ValueType => Ref(val);
+	public static void			Ref<T>(T val) where T: Object => stackBuffer.Current.Push(.Value(Variant.Create(val)));
+	public static void			Ref<T>(T val) where T: ValueType => stackBuffer.Current.Push(.Value(Variant.Create(val)));
 	public static Op 			Pop() => stackBuffer.Current.Pop();
 	public static Op			Peek() => stackBuffer.Current.Peek();
 	public static Variant 		PopValue() => stackBuffer.Current.PopValue();
@@ -96,96 +108,29 @@ public static class WordUI
 	static void Attach<T>() where T: Property => Push(.Property(=> T.Ctor));
 	static void Attach<T>() where T: Behavior => Push(.Behavior(=> T.Ctor));
 
-	/*public*/ static void Attach(Component c)
+	static void Attach(Component c)
 	{
 		BuildStackTop().AttachComponent(c);
 	}
 
-	/*public*/ static void Attach(Property p)
+	static void Attach(Property p)
 	{
 		BuildStackTop().AttachProperty(p);
 	}
 
-	/*public*/ static void Attach(Behavior b)
+	static void Attach(Behavior b)
 	{
 		BuildStackTop().AttachBehavior(b);
 	}
 
-	/*/*public*/ static void OpenContainer(StringView name)
-	{
-		switch (mode)
-		{
-		case .Record: Push(.Open(name));
-		case .Build: BuildStackPush(.Mark(name));
-		}
-	}*/
-
-	/*/*public*/ static void CloseContainer(StringView name)
-	{
-		switch (mode)
-		{
-		case .Record:
-			stackBuffer.Current.Push(.Close(name));
-		case .Build:
-			let container = BuildStackPopWidget();
-
-			int markerIdx = -1;
-			StringView openName = default;
-			for (int i = 0; i <= stackBuffer.Current.Count; i++)
-			{
-				if (stackBuffer.Current.At(i) case .Close(let n))
-				{
-					markerIdx = i;
-					openName = n;
-					break;
-				}
-			}
-
-			if (markerIdx == -1)
-				Fail!(scope $"no matching open marker for {name} — missing _{name}()?");
-			if (openName != name)
-				Fail!(scope $"mismatched containers: closing {name} found an open _{openName}() marker");
-
-			let children = new List<Widget>();
-
-			while (true)
-			{
-				if (Peek() case .Widget(let widgetName))
-				{
-					children.Add(CreateWidget(widgetName));
-				}
-				else if (Peek() case .Close(let closeName) && closeName == openName)
-				{
-					break;
-				}
-				else
-				{
-					let s = Peek().ToString(..scope .());
-					Fail!(scope $"Unconsumed {s} on the stack — did you forget a word that consumes it?");
-				}
-			}
-
-			/*Pop();*/
-			container.AttachComponent(new ChildrenComponent() { Items = children });
-			BuildStackPush(.Widget(container));
-		}
-	}*/
-
-	/*public static void BuildContainer(String name, delegate void() build)
-	{
-		OpenContainer(name);
-		build();
-		CloseContainer(name);
-	}*/
-
-	/*public*/ static void OpenComponentScope(Component component)
+	static void OpenComponentScope(Component component)
 	{
 		let owner = BuildStackTop();
 
 		componentScopes.Add(.(owner, component));
 	}
 
-	/*public*/ static void CloseComponentScope()
+	static void CloseComponentScope()
 	{
 		if (componentScopes.Count == 0)
 		{
@@ -197,7 +142,7 @@ public static class WordUI
 		scop.Owner.AttachComponent(scop.Component);
 	}
 
-	/*public*/ static void ConfigureComponent<T>(T component, delegate void() configure)
+	static void ConfigureComponent<T>(T component, delegate void() configure)
 		where T: Component
 	{
 		OpenComponentScope(component);
@@ -205,11 +150,11 @@ public static class WordUI
 		CloseComponentScope();
 	}
 
-	/*public*/ static T GetActiveComponent<T>() where T: Component
+	static T GetActiveComponent<T>() where T: Component
 	{
 		if (componentScopes.Count == 0)
 		{
-			Fail!("Co component scope is currently open.");
+			Fail!("Component scope is currently open.");
 		}
 
 		let scop = componentScopes.Back;
@@ -260,8 +205,6 @@ public static class WordUI
 				CreateWidget(name);
 			case .Value(let value):
 				BuildStackPush(.Value(value));
-			/*case .Obj(let obj):
-				BuildStackPush(.Value(.Create(obj)));*/
 			case .Component(let ctor):
 				let comp = ctor();
 				Attach(comp as Component);
