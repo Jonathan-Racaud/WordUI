@@ -19,7 +19,7 @@ extension WordUI
 		Colour(.Black);
 	}
 
-	public static void Label(String value)
+	public static void Label(StringView value)
 	{
 		Value(value);
 		Label();

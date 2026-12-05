@@ -121,18 +121,3 @@ public struct PropertyObjectAttribute<T>: Attribute, IOnTypeInit,
 		Compiler.EmitTypeBody(type, body);
 	}
 }
-
-[AttributeUsage(.Method | .Function)]
-public struct WordForAttribute<T>: Attribute, IOnMethodInit where T: Property
-{
-	[Comptime]
-	public void OnMethodInit(MethodInfo methodInfo, Self* prev)
-	{
-		let propertyTypeName = typeof(T).GetName(..scope .());
-
-		Compiler.EmitMethodEntry(methodInfo, scope $"""
-			Value(value);
-			Push(.Property(=> {propertyTypeName}.Ctor));
-		""");
-	}
-}

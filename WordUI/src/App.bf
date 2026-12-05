@@ -76,6 +76,11 @@ public abstract class App
 				}
 			}*/
 
+			if ((lastElem case .Value(let a) && currentElem case .Value(let b)) && (a != b))
+			{
+				return true;
+			}
+
 			if (lastElem != currentElem)
 			{
 				return true;

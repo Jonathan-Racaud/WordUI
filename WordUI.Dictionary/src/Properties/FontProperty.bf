@@ -7,6 +7,9 @@ class FontProperty {}
 
 extension WordUI
 {
-	[WordFor<FontProperty>]
-	public static void Font(int value) {}
+	public static void Font(int value)
+	{
+		Value(value);
+		Push(.Property(=> FontProperty.Ctor));
+	}
 }

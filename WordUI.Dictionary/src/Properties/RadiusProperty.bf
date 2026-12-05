@@ -6,6 +6,9 @@ class RadiusProperty {}
 
 extension WordUI
 {
-	[WordFor<RadiusProperty>]
-	public static void Radius(int value) {}
+	public static void Radius(int value)
+	{
+		Value(value);
+		Push(.Property(=> RadiusProperty.Ctor));
+	}
 }

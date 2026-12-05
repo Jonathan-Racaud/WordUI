@@ -6,6 +6,9 @@ class ColorProperty {}
 
 extension WordUI
 {
-	[WordFor<ColorProperty>]
-	public static void Colour(Couleur value) {}
+	public static void Colour(Couleur value)
+	{
+		Value(value);
+		Push(.Property(=> ColorProperty.Ctor));
+	}
 }

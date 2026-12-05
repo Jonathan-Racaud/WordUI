@@ -6,6 +6,9 @@ class SpacingProperty {}
 
 extension WordUI
 {
-	[WordFor<SpacingProperty>]
-	public static void Spacing(int value) {}
+	public static void Spacing(int value)
+	{
+		Value(value);
+		Push(.Property(=> SpacingProperty.Ctor));
+	}
 }

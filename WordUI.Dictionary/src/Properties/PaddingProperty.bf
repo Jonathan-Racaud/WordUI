@@ -9,8 +9,11 @@ class PaddingProperty {}
 
 extension WordUI
 {
-	[WordFor<PaddingProperty>]
-	public static void Padding(PaddingConstraint value) {}
+	public static void Padding(PaddingConstraint value)
+	{
+		Value(value);
+		Push(.Property(=> PaddingProperty.Ctor));
+	}
 
 	/*public static void PaddingLeft(float value)
 	{

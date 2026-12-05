@@ -45,7 +45,8 @@ public static class WordUI
 
 	//----- Op Stack Operations
 	public static void 			Push(Op item) => stackBuffer.Current.Push(item);
-	public static void			Value(Object val) => Push(.Value(Variant.Create(val)));
+	public static void			Value(StringView val) => stackBuffer.Current.Push(val);
+	public static void			Value<T>(T val) where T: Object => stackBuffer.Current.Push(val);
 	public static void			Value<T>(T val) where T: ValueType => Push(.Value(Variant.Create(val)));
 	public static Op 			Pop() => stackBuffer.Current.Pop();
 	public static Op			Peek() => stackBuffer.Current.Peek();
@@ -239,7 +240,7 @@ public static class WordUI
 				{
 					if (BuildStackPeek() case .Widget(let child))
 					{
-						children.Add(child);
+						children.AddFront(child);
 						BuildStackPop();
 					}
 					else if (BuildStackPeek() case .Mark(let m) && m == name)

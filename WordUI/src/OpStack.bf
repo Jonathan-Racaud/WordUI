@@ -6,10 +6,21 @@ namespace WordUI;
 class OpStack
 {
 	List<Op> stack = new .() ~ DeleteContainerAndDisposeItems!(_);
+	BumpAllocator internedObjects = new .() ~ delete _;
 
 	public void Push(Op item)
 	{
 		stack.Add(item);
+	}
+
+	public void Push<T>(T obj) where T: Object
+	{
+		Push(.Value(.Create(CopyObject!(obj))));
+	}
+
+	public void Push(StringView str)
+	{
+		Push(.Value(.Create(CopyObject!(str))));
 	}
 
 	public Op Peek()
@@ -88,5 +99,32 @@ class OpStack
 			item.Dispose();
 		}
 		stack.Clear();
+
+		DeleteAndNullify!(internedObjects);
+		internedObjects = new .();
+	}
+
+	private mixin CopyObject<T>(T obj) where T: Object
+	{
+		T copy = null;
+
+		if (obj is String)
+		{
+			copy = new:internedObjects String(obj as String);
+		}
+		else
+		{
+			copy = new:internedObjects T();
+
+			Internal.MemCpy((void*)copy, obj, sizeof(T));
+		}
+
+		copy
+	}
+
+	private mixin CopyObject(StringView str)
+	{
+		var copy = new:internedObjects String(str);
+		copy
 	}
 }

@@ -8,8 +8,11 @@ public class PositionProperty {}
 
 extension WordUI
 {
-	[WordFor<PositionProperty>]
-	public static void Position(Position value) {}
+	public static void Position(Position value)
+	{
+		Value(value);
+		Push(.Property(=> PositionProperty.Ctor));
+	}
 
 	/*public static void X(float value)
 	{

@@ -7,6 +7,8 @@ public class TextProperty {}
 
 extension WordUI
 {
-	[WordFor<TextProperty>]
-	public static void Text(String value) {}
+	public static void Text(StringView value) {
+		Value(value);
+		Push(.Property(=> TextProperty.Ctor));
+	}
 }
