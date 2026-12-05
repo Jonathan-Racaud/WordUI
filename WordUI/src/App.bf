@@ -76,12 +76,34 @@ public abstract class App
 				}
 			}*/
 
-			if ((lastElem case .Value(let a) && currentElem case .Value(let b)) && (a != b))
+			if ((lastElem case .Value(let a) && currentElem case .Value(let b)))
 			{
-				return true;
-			}
+				if (a.VariantType == typeof(StringView) && b.VariantType == typeof(StringView))
+				{
+					let aVal = a.Get<StringView>();
+					let bVal = b.Get<StringView>();
 
-			if (lastElem != currentElem)
+					if (!aVal.Equals(bVal))
+					{
+						return true;
+					}
+				}
+				else if (a.VariantType == typeof(String) && b.VariantType == typeof(String))
+				{
+					let aVal = a.Get<String>();
+					let bVal = b.Get<String>();
+
+					if (!aVal.Equals(bVal))
+					{
+						return true;
+					}
+				}
+				else if (a != b)
+				{
+					return true;
+				}
+			}
+			else if (lastElem != currentElem)
 			{
 				return true;
 			}
