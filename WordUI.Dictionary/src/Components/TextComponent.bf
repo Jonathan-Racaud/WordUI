@@ -6,14 +6,14 @@ class TextComponent: DrawableComponent, MeasurableComponent
 {
 	public void DrawContent(IPainter painter, Widget widget, Rect bounds)
 	{
-		let text = widget.GetProperty<TextProperty>()?.Value ?? "";
-		let color = widget.GetProperty<ColorProperty>()?.Value ?? .Black;
+		let text = GetProperty<TextProperty>()?.Value ?? "";
+		let color = GetProperty<ColorProperty>()?.Value ?? .Black;
 		painter.DrawText(text, bounds.X, bounds.Y, color);
 	}
 
 	public Dimension Measure(Widget owner, Dimension constraints)
 	{
-		let text = owner.GetProperty<TextProperty>()?.Value ?? "";
+		let text = GetProperty<TextProperty>()?.Value ?? "";
 		let painter = App.Instance != null ? App.Instance.Painter : null;
 		if (painter == null || text.IsEmpty)
 			return .(0, 0);

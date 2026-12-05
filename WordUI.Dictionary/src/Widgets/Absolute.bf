@@ -11,7 +11,7 @@ extension WordUI
 	public static void Absolute_()
 	{
 		Push(.Widget(absoluteName));
-		Push(.Component(=> AbsoluteLayout.Ctor));
+		Push(.Component("Absolute", => AbsoluteLayout.Ctor));
 		Push(.Close(absoluteName));
 	}
 

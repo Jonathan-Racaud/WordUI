@@ -8,11 +8,11 @@ public sealed class Widget
 	public String Name = new .() ~ delete _;
 	public Rect Bounds;
 
-	public List<Component> Components { get; private set; } ~ DeleteContainerAndItems!(_);
+	public Dictionary<String, Component> Components { get; private set; } ~ DeleteDictionaryAndKeysAndValues!(_);
 	public List<Property> Properties { get; private set; } ~ DeleteContainerAndItems!(_);
 	public List<Behavior> Behaviors { get; private set; } ~ DeleteContainerAndItems!(_);
 
-	public this(StringView name, List<Component> components, List<Property> properties, List<Behavior> behaviors)
+	public this(StringView name, Dictionary<String, Component> components, List<Property> properties, List<Behavior> behaviors)
 	{
 		Name.Set(name);
 		Components = components;
@@ -22,7 +22,7 @@ public sealed class Widget
 
 	public T GetComponent<T>() where T : Component
 	{
-		for (let c in Components)
+		for (let c in Components.Values)
 		{
 			if (c is T)
 			{
@@ -33,6 +33,11 @@ public sealed class Widget
 		return default;
 	}
 
+	public Component GetComponent(String name)
+	{
+		return Components[name];
+	}
+
 	public T RequireComponent<T>(StringView word) where T : Component
 	{
 		let t = GetComponent<T>();
@@ -41,33 +46,23 @@ public sealed class Widget
 		return t;
 	}
 
-	public void ReplaceComponent(Component c)
+	public bool AttachComponent(String name, Component c)
 	{
-		Type newType = c.GetType();
-		for (int i = Components.Count - 1; i >= 0; i--)
+		if (HasComponent(name))
 		{
-			let existing = Components[i];
-			if (existing.GetType().IsSubtypeOf(newType) || newType.IsSubtypeOf(existing.GetType()))
-				Components.RemoveAt(i);
+			return false;
 		}
-		Components.Add(c);
+
+		c.SetOwner(this);
+
+		Components.Add(new .(name), c);
+
+		return true;
 	}
 
-	public void AttachComponent(Component c)
+	public bool HasComponent(String name)
 	{
-		for (let i in 0..<Components.Count)
-		{
-			var existing = Components[i];
-
-			if (existing.GetType() == c.GetType())
-			{
-				delete existing;
-				Components[i] = c;
-				return;
-			}
-		}
-
-		Components.Add(c);
+		return Components.ContainsKey(name);
 	}
 
 	public T GetProperty<T>() where T: Property
@@ -82,14 +77,6 @@ public sealed class Widget
 
 		return default;
 	}
-
-	/*public T? RequireProperty<T>(StringView word) where T : Property?
-	{
-		let t = GetProperty<T>();
-		if (t == null)
-			Fail!(scope $"{Name} has no {typeof(T).GetName(.. scope .())} property — {word} does not apply to it");
-		return t;
-	}*/
 
 	public void AttachProperty(Property p)
 	{
@@ -163,8 +150,8 @@ public sealed class Widget
 
 		for (let i in 0..<lhs.Components.Count)
 		{
-			let lhsComp = lhs.Components[i];
-			let rhsComp = rhs.Components[i];
+			let lhsComp = lhs.Components.Values.GetNext().Value;
+			let rhsComp = rhs.Components.Values.GetNext().Value;
 
 			if (lhsComp.GetType() != rhsComp.GetType())
 			{

@@ -14,7 +14,7 @@ public static class WordUI
 	static Mode mode = .Record;
 	static OPStackBuffer stackBuffer = new .() ~ delete _;
 	static BuildStack buildStack = new .() ~ delete _;
-	static List<ComponentScope> componentScopes = new .() ~ delete _;
+	static List<Component> componentScopes = new .() ~ delete _;
 
 	public static void BeginRecord()
 	{
@@ -104,13 +104,13 @@ public static class WordUI
 		return w;
 	}
 
-	static void Attach<T>() where T: Component => Push(.Component(=> T.Ctor));
+	static void Attach<T>(String name) where T: Component => Push(.Component(name, => T.Ctor));
 	static void Attach<T>() where T: Property => Push(.Property(=> T.Ctor));
 	static void Attach<T>() where T: Behavior => Push(.Behavior(=> T.Ctor));
 
-	static void Attach(Component c)
+	static void Attach(String name, Component c)
 	{
-		BuildStackTop().AttachComponent(c);
+		BuildStackTop().AttachComponent(name, c);
 	}
 
 	static void Attach(Property p)
@@ -121,50 +121,6 @@ public static class WordUI
 	static void Attach(Behavior b)
 	{
 		BuildStackTop().AttachBehavior(b);
-	}
-
-	static void OpenComponentScope(Component component)
-	{
-		let owner = BuildStackTop();
-
-		componentScopes.Add(.(owner, component));
-	}
-
-	static void CloseComponentScope()
-	{
-		if (componentScopes.Count == 0)
-		{
-			Fail!("Component scope is currently open.");
-		}
-
-		let scop = componentScopes.PopFront();
-
-		scop.Owner.AttachComponent(scop.Component);
-	}
-
-	static void ConfigureComponent<T>(T component, delegate void() configure)
-		where T: Component
-	{
-		OpenComponentScope(component);
-		configure();
-		CloseComponentScope();
-	}
-
-	static T GetActiveComponent<T>() where T: Component
-	{
-		if (componentScopes.Count == 0)
-		{
-			Fail!("Component scope is currently open.");
-		}
-
-		let scop = componentScopes.Back;
-
-		if (scop.Component is T)
-		{
-			return (T)scop.Component;
-		}
-
-		Fail!(scope $"Active component is not of type {typeof(T)}");
 	}
 
 	public static Widget Build(OpStack opStack)
@@ -199,19 +155,53 @@ public static class WordUI
 					}
 				}
 
-				container.AttachComponent(new ChildrenComponent() { Items = children });
+				container.AttachComponent("Children", new ChildrenComponent() { Items = children });
 				BuildStackPush(.Widget(container));
 			case .Widget(let name):
 				CreateWidget(name);
 			case .Value(let value):
 				BuildStackPush(.Value(value));
-			case .Component(let ctor):
-				let comp = ctor();
-				Attach(comp as Component);
+			case .OpenComponent(let name, let ctor):
+				let sName = scope String(name);
+
+				if (BuildStackTop().HasComponent(sName))
+				{
+					let comp = BuildStackTop().GetComponent(sName);
+					componentScopes.Add(comp);
+				}
+				else
+				{
+					var comp = (Component)ctor();
+					Attach(sName, comp);
+					componentScopes.Add(comp);
+				}
+			case .CloseComponent(let name):
+				componentScopes.PopBack();
+			case .Component(let name, let ctor):
+				let sName = scope String(name);
+
+				if (BuildStackTop().HasComponent(scope .(sName)))
+				{
+					continue;
+				}
+				else
+				{
+					var comp = (Component)ctor();
+					Attach(sName, comp);
+				}
 			case .Property(let ctor):
 				let value = BuildStackPopValue();
-				let prop = ctor(value);
-				Attach(prop as Property);
+				let prop = (Property)ctor(value);
+
+				if (componentScopes.Count > 0)
+				{
+					let scop = componentScopes.Back;
+					scop.AttachProperty(prop);
+				}
+				else
+				{
+					Attach(prop);
+				}
 			case .Behavior(let ctor):
 				let behavior = ctor();
 				Attach(behavior as Behavior);

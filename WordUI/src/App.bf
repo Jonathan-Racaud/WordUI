@@ -131,7 +131,7 @@ public abstract class App
 
 	void DrawWidget(Widget widget)
 	{
-		for (let component in widget.Components)
+		for (let component in widget.Components.Values)
 		{
 			if (component is DrawableComponent)
 			{

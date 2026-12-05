@@ -7,10 +7,10 @@ class BackgroundComponent: DrawableComponent
 {
 	public void DrawBackground(IPainter painter, Widget widget, Rect bounds)
 	{
-		var color = widget.GetProperty<ColorProperty>();
-		let radius = widget.GetProperty<RadiusProperty>();
+		let color = GetProperty<ColorProperty>()?.Value ?? .Black;
+		let radius = GetProperty<RadiusProperty>()?.Value ?? 0;
 
-		painter.FillRoundRect(bounds, radius.Value, color.Value);
+		painter.FillRoundRect(bounds, radius, color);
 	}
 
 	public void DrawContent(IPainter painter, Widget widget, Rect bounds)
@@ -28,6 +28,8 @@ extension WordUI
 {
 	public static void Background(delegate void() configure)
 	{
-		ConfigureComponent(new BackgroundComponent(), configure);
+		Push(.OpenComponent("Background", => BackgroundComponent.Ctor));
+		configure();
+		Push(.CloseComponent("Background"));
 	}
 }

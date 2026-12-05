@@ -19,7 +19,7 @@ public class LayoutEngine
 		float width = 0;
 		float height = 0;
 
-		for (let component in widget.Components)
+		for (let component in widget.Components.Values)
 		{
 		    let measurable = component as MeasurableComponent;
 

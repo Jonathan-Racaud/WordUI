@@ -72,7 +72,7 @@ class OpStack
 
 	public ComponentCtor PopComponent()
 	{
-		if (Pop() case .Component(let v)) {
+		if (Pop() case .Component(let n, let v)) {
 			return v;
 		}
 

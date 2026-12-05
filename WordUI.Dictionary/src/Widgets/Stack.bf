@@ -11,7 +11,7 @@ extension WordUI
 		Push(.Widget("HStack"));
 		Value(Orientation.Horizontal);
 		Push(.Property(=> OrientationProperty.Ctor));
-		Push(.Component(=> StackLayout.Ctor));
+		Push(.Component("Stack", => StackLayout.Ctor));
 		Push(.Close("HStack"));
 	}
 
@@ -23,7 +23,7 @@ extension WordUI
 		Push(.Widget("VStack"));
 		Value(Orientation.Vertical);
 		Push(.Property(=> OrientationProperty.Ctor));
-		Push(.Component(=> StackLayout.Ctor));
+		Push(.Component("Stack", => StackLayout.Ctor));
 		Push(.Close("VStack"));
 	}
 

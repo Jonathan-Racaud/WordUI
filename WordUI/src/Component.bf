@@ -6,6 +6,8 @@ namespace WordUI;
 public interface Component
 {
 	public static Object Ctor();
+	public void AttachProperty(Property property);
+	public void SetOwner(Widget widget);
 	public void Describe(String outStr);
 }
 
@@ -45,6 +47,49 @@ public struct ComponentAttribute: Attribute, IOnTypeInit,
 
 		let body = scope $"""
 			public static Object Ctor() {{ return new {typeName}(); }}
+
+			System.Collections.List<Property> Properties = new .() ~ DeleteContainerAndItems!(_);
+			Widget owner = null;
+
+			public T GetProperty<T>() where T: Property
+			{{
+				for (let p in Properties)
+				{{
+					if (p.GetType() == typeof(T))
+					{{
+						return (T)p;
+					}}
+				}}
+
+				if (owner != null)
+				{{
+					return owner.GetProperty<T>();
+				}}
+
+				return default;
+			}}
+
+			public void AttachProperty(Property property)
+			{{
+				for (let i in 0..<Properties.Count)
+				{{
+					var existing = Properties[i];
+	
+					if (existing.GetType() == property.GetType())
+					{{
+						delete existing;
+						Properties[i] = property;
+						return;
+					}}
+				}}
+
+				Properties.Add(property);
+			}}
+
+			public void SetOwner(Widget widget)
+			{{
+				owner = widget;
+			}}
 
 			public void Describe(String outStr)
 			{{

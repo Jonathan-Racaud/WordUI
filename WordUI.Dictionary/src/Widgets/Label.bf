@@ -8,7 +8,7 @@ extension WordUI
 	public static void Label(StringView value)
 	{
 		Push(.Widget(labelName));
-		Push(.Component(=> TextComponent.Ctor));
+		Push(.Component("Text", => TextComponent.Ctor));
 		Text(value);
 		Font(12);
 		Width(.Unconstrained);

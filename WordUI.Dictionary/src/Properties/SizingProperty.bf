@@ -51,7 +51,7 @@ extension WordUI
 		Push(.Property(=> HeightProperty.Ctor));
 	}
 
-	public static void Sizing(Sizing? width = null, Sizing? height = null)
+	public static void Size(Sizing? width = null, Sizing? height = null)
 	{
 		if (width.HasValue)
 		{

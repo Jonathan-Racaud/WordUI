@@ -12,10 +12,12 @@ enum Op: IDisposable
 	case Value(Variant);
 	case Widget(StringView);
 	case Property(PropertyCtor);
-	case Component(ComponentCtor);
+	case Component(StringView, ComponentCtor);
 	case Behavior(BehaviorCtor);
 	case Open(StringView);
 	case Close(StringView);
+	case OpenComponent(StringView, ComponentCtor);
+	case CloseComponent(StringView);
 	case None;
 
 	public void Dispose()

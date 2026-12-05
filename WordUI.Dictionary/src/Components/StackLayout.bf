@@ -51,6 +51,14 @@ class StackLayout: LayoutComponent
 		return p.Value;
 	}
 
+	static float GrowOf(Widget w)
+	{
+		let g = w.GetProperty<GrowProperty>();
+		if (g == null)
+			return 0;
+		return g.Value;
+	}
+
 	static Dimension MeasureChild(Widget child, Dimension content)
 	{
 		let intrinsic = LayoutEngine.MeasureWidget(child, content);
@@ -140,14 +148,42 @@ class StackLayout: LayoutComponent
 		if (contentHeight < 0)
 			contentHeight = 0;
 
+		float contentMain = main == .Horizontal ? contentWidth : contentHeight;
 		float contentCross = main == .Horizontal ? contentHeight : contentWidth;
 
+		// First pass: total base size and grow factors, then compute the leftover.
+		float baseMain = 0;
+		float totalGrow = 0;
+		int count = 0;
+		for (let child in children.Items)
+		{
+			let size = MeasureChild(child, .(contentWidth, contentHeight));
+			baseMain += MainOf(size, main);
+			float grow = GrowOf(child);
+			if (grow > 0)
+				totalGrow += grow;
+			count++;
+		}
+
+		float fixedMain = baseMain;
+		if (count > 1)
+			fixedMain += spacing * (count - 1);
+
+		float leftover = contentMain - fixedMain;
+		if (leftover < 0)
+			leftover = 0;
+
+		// Second pass: place each child, adding its share of the leftover.
 		float cursor = 0;
 		for (let child in children.Items)
 		{
 			let size = MeasureChild(child, .(contentWidth, contentHeight));
 			float childMain = MainOf(size, main);
 			float childCross = CrossOf(size, main);
+
+			float grow = GrowOf(child);
+			if (grow > 0 && totalGrow > 0)
+				childMain += leftover * (grow / totalGrow);
 
 			float crossOffset = 0;
 			if (align == .Stretch)

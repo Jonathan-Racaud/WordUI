@@ -28,7 +28,7 @@ extension App
 		let props = scope String();
 
 		// Components (pipeline participants)
-		for (let c in w.Components)
+		for (let c in w.Components.Values)
 		{
 			let d = scope String();
 			c.Describe(d);
