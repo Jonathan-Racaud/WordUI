@@ -2,17 +2,15 @@ using System;
 
 namespace WordUI;
 
-struct Padding: this(float Left, float Top, float Right, float Bottom);
+struct PaddingConstraint: this(float Left, float Top, float Right, float Bottom);
 
-[Property<Padding>("Padding")]
+[Property<PaddingConstraint>("Padding")]
 class PaddingProperty {}
 
 extension WordUI
 {
-	public static void Padding(Padding padding)
-	{
-		Attach(new PaddingProperty(padding));
-	}
+	[WordFor<PaddingProperty>]
+	public static void Padding(PaddingConstraint value) {}
 
 	/*public static void PaddingLeft(float value)
 	{

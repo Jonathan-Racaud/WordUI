@@ -6,8 +6,6 @@ class RadiusProperty {}
 
 extension WordUI
 {
-	public static void Radius(int value)
-	{
-		Attach(new RadiusProperty(value));
-	}
+	[WordFor<RadiusProperty>]
+	public static void Radius(int value) {}
 }

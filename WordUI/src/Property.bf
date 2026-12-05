@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Reflection;
 
 namespace WordUI;
 
@@ -89,13 +90,49 @@ public struct PropertyStringAttribute: Attribute, IOnTypeInit,
 	}
 }
 
-/*namespace System
+[AttributeUsage(.Class)]
+public struct PropertyObjectAttribute<T>: Attribute, IOnTypeInit,
+	this(StringView PropertyName)
 {
-	extension Variant
+	[Comptime]
+	public void OnTypeInit(Type type, Self* prev)
 	{
-		public T Get<T>() where T : enum
-		{
-			return *(T*)(void*)mData;
-		}
+		Compiler.EmitAddInterface(type, typeof(Property));
+
+		let typeName = type.GetName(..scope .());
+		let genericTypeName = typeof(T).GetName(..scope .());
+
+		let body = scope $"""
+			public {genericTypeName} Value ~ delete _;
+
+			public this({genericTypeName} value)
+			{{
+				Value = value;
+			}}
+
+			public static Object Ctor(Variant v) {{ return new {typeName}(v.Get<String>()); }}
+
+			public void Describe(String outStr)
+			{{
+				outStr.Set(scope $"<{PropertyName} Value={{Value}}>");
+			}}
+		""";
+
+		Compiler.EmitTypeBody(type, body);
 	}
-}*/
+}
+
+[AttributeUsage(.Method | .Function)]
+public struct WordForAttribute<T>: Attribute, IOnMethodInit where T: Property
+{
+	[Comptime]
+	public void OnMethodInit(MethodInfo methodInfo, Self* prev)
+	{
+		let propertyTypeName = typeof(T).GetName(..scope .());
+
+		Compiler.EmitMethodEntry(methodInfo, scope $"""
+			Value(value);
+			Push(.Property(=> {propertyTypeName}.Ctor));
+		""");
+	}
+}

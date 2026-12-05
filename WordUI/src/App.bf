@@ -68,13 +68,13 @@ public abstract class App
 			let lastElem = lastFrameStack.At(i);
 			let currentElem = currentFrameStack.At(i);
 
-			if (lastElem case .Obj(let a) && currentElem case .Obj(let b))
+			/*if (lastElem case .Obj(let a) && currentElem case .Obj(let b))
 			{
 				if (a.GetType() != b.GetType())
 				{
 					return true;
 				}
-			}
+			}*/
 
 			if (lastElem != currentElem)
 			{

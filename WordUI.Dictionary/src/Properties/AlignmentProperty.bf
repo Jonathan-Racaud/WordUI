@@ -14,8 +14,6 @@ class AlignmentProperty {}
 
 extension WordUI
 {
-	public static void Alignment(Alignment value)
-	{
-		Attach(new AlignmentProperty(value));
-	}
+	[WordFor<AlignmentProperty>]
+	public static void Alignment(Alignment value) {}
 }

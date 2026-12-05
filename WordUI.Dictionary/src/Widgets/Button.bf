@@ -6,14 +6,14 @@ extension WordUI
 {
 	public static void Button()
 	{
-		CreateWidget("Button");
-		Background(scope () => {
+		Push(.Widget("Button"));
+		/*Background(scope () => {
 			Colour(.(80, 80, 80, 255));
 			Radius(4);
-		});
+		});*/
 	}
 
-	public static void Button(StringView text)
+	public static void Button(String text)
 	{
 		Button();
 		Text(text);

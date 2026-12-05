@@ -9,7 +9,6 @@ public typealias BehaviorCtor = function Object();
 
 enum Op: IDisposable
 {
-	case Obj(Object);
 	case Value(Variant);
 	case Widget(StringView);
 	case Property(PropertyCtor);
@@ -25,9 +24,9 @@ enum Op: IDisposable
 		{
 			v.Dispose();
 		}
-		else if (this case .Obj(let s))
+		/*else if (this case .Obj(let s))
 		{
 			delete s;
-		}
+		}*/
 	}
 }

@@ -8,10 +8,8 @@ public class PositionProperty {}
 
 extension WordUI
 {
-	public static void Position(float x, float y)
-	{
-		Attach(new PositionProperty(.(x, y)));
-	}
+	[WordFor<PositionProperty>]
+	public static void Position(Position value) {}
 
 	/*public static void X(float value)
 	{

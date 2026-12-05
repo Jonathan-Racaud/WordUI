@@ -5,24 +5,26 @@ namespace WordUI;
 
 extension WordUI
 {
-	public static void _HStack() => OpenContainer("HStack");
+	public static void _HStack() => Push(.Open("HStack"));
 	public static void HStack_()
 	{
-		CreateWidget("HStack");
-		Attach(new StackLayout());
-		Orientation(.Horizontal);
-		CloseContainer("HStack");
+		Push(.Widget("HStack"));
+		Value(Orientation.Horizontal);
+		Push(.Property(=> OrientationProperty.Ctor));
+		Push(.Component(=> StackLayout.Ctor));
+		Push(.Close("HStack"));
 	}
 
 	public static void HStack(delegate void() body) { _HStack(); body(); HStack_(); }
 
-	public static void _VStack() => OpenContainer("VStack");
+	public static void _VStack() => Push(.Open("VStack"));
 	public static void VStack_()
 	{
-		CreateWidget("VStack");
-		Attach(new StackLayout());
-		Orientation(.Vertical);
-		CloseContainer("VStack");
+		Push(.Widget("VStack"));
+		Value(Orientation.Vertical);
+		Push(.Property(=> OrientationProperty.Ctor));
+		Push(.Component(=> StackLayout.Ctor));
+		Push(.Close("VStack"));
 	}
 
 	public static void VStack(delegate void() body) { _VStack(); body(); VStack_(); }

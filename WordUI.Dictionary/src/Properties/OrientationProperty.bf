@@ -12,8 +12,6 @@ class OrientationProperty {}
 
 extension WordUI
 {
-	public static void Orientation(Orientation value)
-	{
-		Attach(new OrientationProperty(value));
-	}
+	[WordFor<OrientationProperty>]
+	public static void Orientation(Orientation value) {}
 }

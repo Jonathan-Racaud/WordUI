@@ -43,7 +43,7 @@ class StackLayout: LayoutComponent
 		return d.Width;
 	}
 
-	static Padding PaddingOf(Widget w)
+	static PaddingConstraint PaddingOf(Widget w)
 	{
 		let p = w.GetProperty<PaddingProperty>();
 		if (p == null)

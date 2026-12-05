@@ -7,8 +7,6 @@ class FontProperty {}
 
 extension WordUI
 {
-	public static void Font(int size)
-	{
-		Attach(new FontProperty(size));
-	}
+	[WordFor<FontProperty>]
+	public static void Font(int value) {}
 }

@@ -6,8 +6,6 @@ class ColorProperty {}
 
 extension WordUI
 {
-	public static void Colour(Couleur value)
-	{
-		Attach(new ColorProperty(value));
-	}
+	[WordFor<ColorProperty>]
+	public static void Colour(Couleur value) {}
 }

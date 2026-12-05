@@ -45,6 +45,8 @@ public static class WordUI
 
 	//----- Op Stack Operations
 	public static void 			Push(Op item) => stackBuffer.Current.Push(item);
+	public static void			Value(Object val) => Push(.Value(Variant.Create(val)));
+	public static void			Value<T>(T val) where T: ValueType => Push(.Value(Variant.Create(val)));
 	public static Op 			Pop() => stackBuffer.Current.Pop();
 	public static Op			Peek() => stackBuffer.Current.Peek();
 	public static Variant 		PopValue() => stackBuffer.Current.PopValue();
@@ -108,16 +110,16 @@ public static class WordUI
 		BuildStackTop().AttachBehavior(b);
 	}
 
-	/*public*/ static void OpenContainer(StringView name)
+	/*/*public*/ static void OpenContainer(StringView name)
 	{
 		switch (mode)
 		{
 		case .Record: Push(.Open(name));
 		case .Build: BuildStackPush(.Mark(name));
 		}
-	}
+	}*/
 
-	/*public*/ static void CloseContainer(StringView name)
+	/*/*public*/ static void CloseContainer(StringView name)
 	{
 		switch (mode)
 		{
@@ -157,16 +159,16 @@ public static class WordUI
 				}
 				else
 				{
-					let s = Pop().ToString(..scope .());
+					let s = Peek().ToString(..scope .());
 					Fail!(scope $"Unconsumed {s} on the stack — did you forget a word that consumes it?");
 				}
 			}
 
-			Pop();
+			/*Pop();*/
 			container.AttachComponent(new ChildrenComponent() { Items = children });
 			BuildStackPush(.Widget(container));
 		}
-	}
+	}*/
 
 	/*public static void BuildContainer(String name, delegate void() build)
 	{
@@ -228,7 +230,7 @@ public static class WordUI
 			switch (op)
 			{
 			case .Open(let name):
-				OpenContainer(name);
+				BuildStackPush(.Mark(name));
 			case .Close(let name):
 				let container = BuildStackPopWidget();
 				let children = new List<Widget>();
@@ -257,8 +259,8 @@ public static class WordUI
 				CreateWidget(name);
 			case .Value(let value):
 				BuildStackPush(.Value(value));
-			case .Obj(let obj):
-				BuildStackPush(.Value(.Create(obj)));
+			/*case .Obj(let obj):
+				BuildStackPush(.Value(.Create(obj)));*/
 			case .Component(let ctor):
 				let comp = ctor();
 				Attach(comp as Component);

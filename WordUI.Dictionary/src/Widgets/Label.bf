@@ -7,30 +7,21 @@ extension WordUI
 
 	public static void Label()
 	{
-		let value = PopValue().Get<StringView>();
+		let value = PopValue().Get<String>();
 
 		Push(.Widget(labelName));
 		Push(.Component(=> TextComponent.Ctor));
 
-		Push(.Value(Variant.Create(value)));
-		Push(.Property(=> TextProperty.Ctor));
-
-		Push(.Value(Variant.Create(12)));
-		Push(.Property(=> FontProperty.Ctor));
-
-		Push(.Value(Variant.Create(Sizing(.Unconstrained))));
-		Push(.Property(=> WidthProperty.Ctor));
-
-		Push(.Value(Variant.Create(Sizing(.Unconstrained))));
-		Push(.Property(=> HeightProperty.Ctor));
-
-		Push(.Value(Variant.Create(Couleur.Black)));
-		Push(.Property(=> ColorProperty.Ctor));
+		Text(value);
+		Font(12);
+		Width(.Unconstrained);
+		Height(.Unconstrained);
+		Colour(.Black);
 	}
 
-	public static void Label(StringView value)
+	public static void Label(String value)
 	{
-		Push(.Value(Variant.Create(value)));
+		Value(value);
 		Label();
 	}
 }

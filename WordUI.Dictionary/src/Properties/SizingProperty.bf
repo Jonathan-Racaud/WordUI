@@ -39,15 +39,11 @@ class HeightProperty {}
 
 extension WordUI
 {
-	public static void Width(Sizing value)
-	{
-		Attach(new WidthProperty(value));
-	}
+	[WordFor<WidthProperty>]
+	public static void Width(Sizing value) {}
 
-	public static void Height(Sizing value)
-	{
-		Attach(new HeightProperty(value));
-	}
+	[WordFor<HeightProperty>]
+	public static void Height(Sizing value) {}
 
 	public static void Sizing(Sizing? width = null, Sizing? height = null)
 	{
