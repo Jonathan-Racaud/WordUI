@@ -14,8 +14,8 @@ enum Op: IDisposable
 	case Property(PropertyCtor);
 	case Component(StringView, ComponentCtor);
 	case Behavior(BehaviorCtor);
-	case Open(StringView);
-	case Close(StringView);
+	case Open(StringView, bool isContainer);
+	case Close(StringView, bool isContainer);
 	case OpenComponent(StringView, ComponentCtor);
 	case CloseComponent(StringView);
 	case None;

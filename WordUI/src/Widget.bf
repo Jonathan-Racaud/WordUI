@@ -5,6 +5,7 @@ namespace WordUI;
 
 public sealed class Widget
 {
+	public uint64 Id;
 	public String Name = new .() ~ delete _;
 	public Rect Bounds;
 
@@ -12,8 +13,9 @@ public sealed class Widget
 	public List<Property> Properties { get; private set; } ~ DeleteContainerAndItems!(_);
 	public List<Behavior> Behaviors { get; private set; } ~ DeleteContainerAndItems!(_);
 
-	public this(StringView name, Dictionary<String, Component> components, List<Property> properties, List<Behavior> behaviors)
+	public this(uint64 id, StringView name, Dictionary<String, Component> components, List<Property> properties, List<Behavior> behaviors)
 	{
+		Id = id;
 		Name.Set(name);
 		Components = components;
 		Properties = properties;

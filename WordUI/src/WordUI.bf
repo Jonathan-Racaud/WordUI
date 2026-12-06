@@ -5,6 +5,8 @@ namespace WordUI;
 
 public static class WordUI
 {
+	public static uint64 CurrentWidgetId { get; private set; }
+
 	enum Mode
 	{
 		Record,
@@ -15,6 +17,7 @@ public static class WordUI
 	static OPStackBuffer stackBuffer = new .() ~ delete _;
 	static BuildStack buildStack = new .() ~ delete _;
 	static List<Component> componentScopes = new .() ~ delete _;
+	static WidgetIDTracker idTracker = new .() ~ delete _;
 
 	public static void BeginRecord()
 	{
@@ -22,6 +25,8 @@ public static class WordUI
 
 		// This corresponds to the stack 3 frames ago.
 		stackBuffer.Current.Clear();
+		idTracker.Reset();
+		CurrentWidgetId = 0;
 
 		if (!componentScopes.IsEmpty)
 		{
@@ -44,7 +49,21 @@ public static class WordUI
 	}
 
 	//----- Op Stack Operations
-	public static void 			Push(Op item) => stackBuffer.Current.Push(item);
+	public static void Push(Op item)
+	{
+		switch (item)
+		{
+		case .Open(let name, let isContainer):
+		    idTracker.OpenScope(name);
+		case .Close(let name, let isContainer):
+		    idTracker.CloseScope(name);
+		case .Widget(let name):
+		    CurrentWidgetId = idTracker.WidgetId(name);
+		default: break;
+		}
+
+		stackBuffer.Current.Push(item);
+	}
 
 	/// Creates a String copy of the StringView `val` and pushes it onto the OpStack
 	public static void			Value(StringView val) => stackBuffer.Current.Push(val);
@@ -90,9 +109,10 @@ public static class WordUI
 		Fail!("BuildStack top is not a widget");
 	}
 
-	/*public*/ static Widget CreateWidget(StringView name)
+	/*public*/ static Widget CreateWidget(StringView name, uint64 id)
 	{
 		let w = new Widget(
+			id: id,
 			name: name,
 			components: new .(),
 			properties: new .(),
@@ -126,14 +146,17 @@ public static class WordUI
 	public static Widget Build(OpStack opStack)
 	{
 		mode = .Build;
+		idTracker.Reset();
 
 		for (let op in opStack.[Friend]stack)
 		{
 			switch (op)
 			{
-			case .Open(let name):
-				BuildStackPush(.Mark(name));
-			case .Close(let name):
+			case .Open(let name, let isContainer):
+				idTracker.OpenScope(name);
+				if (isContainer)
+					BuildStackPush(.Mark(name));
+			case .Close(let name, true):
 				let container = BuildStackPopWidget();
 				let children = new List<Widget>();
 
@@ -157,8 +180,12 @@ public static class WordUI
 
 				container.AttachComponent("Children", new ChildrenComponent() { Items = children });
 				BuildStackPush(.Widget(container));
+				idTracker.CloseScope(name);
+			case .Close(let name, false):
+				idTracker.CloseScope(name);
 			case .Widget(let name):
-				CreateWidget(name);
+				let id = idTracker.WidgetId(name);
+				CreateWidget(name, id);
 			case .Value(let value):
 				BuildStackPush(.Value(value));
 			case .OpenComponent(let name, let ctor):

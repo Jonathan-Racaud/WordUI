@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Diagnostics;
+
 namespace WordUI;
 
 public abstract class App
@@ -15,9 +17,12 @@ public abstract class App
 	OpStack currentFrameStack;
 	OpStack lastFrameStack = null;
 
+	Dictionary<uint64, ConditionFlags> conditions = new .() ~ delete _;
+
 	public abstract void Run();
 	public abstract void UI();
 	public abstract void Resize();
+	public abstract PointerInput GetPointerInput();
 
 	public this()
 	{
@@ -45,6 +50,8 @@ public abstract class App
 			root = WordUI.Build(currentFrameStack);
 			layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
 		}
+
+		ComputeConditions();
 
 		RenderUI();
 
@@ -103,6 +110,54 @@ public abstract class App
 
 		return false;
 	}
+
+	public bool IsActive(uint64 id, ConditionFlags flag)
+	{
+	    return conditions.ContainsKey(id) && (conditions[id] & flag) != .None;
+	}
+
+	protected void ComputeConditions()
+	{
+		conditions.Clear();
+		let p = GetPointerInput();
+		MarkHitChain(root, p.X, p.Y, p.IsDown);
+	}
+
+	protected void MarkHitChain(Widget w, float x, float y, bool down)
+	{
+	    if (!Contains(w.Bounds, x, y))
+	        return;
+
+	    // ancestor is in the hit chain too — mark on the way down
+	    SetCondition(w.Id, .Hovered);
+	    if (down)
+	        SetCondition(w.Id, .Pressed);
+
+	    let kids = w.GetComponent<ChildrenComponent>();
+	    if (kids != null)
+	    {
+	        // last drawn is topmost → hit-test in reverse draw order
+	        for (int i = kids.Items.Count - 1; i >= 0; i--)
+	        {
+	            let child = kids.Items[i];
+	            if (Contains(child.Bounds, x, y))
+	            {
+	                MarkHitChain(child, x, y, down);
+	                return;   // stop at first (topmost) hit
+	            }
+	        }
+	    }
+	}
+
+	void SetCondition(uint64 id, ConditionFlags flag)
+	{
+	    if (conditions.ContainsKey(id))
+	        conditions[id] |= flag;
+	    else
+	        conditions[id] = flag;
+	}
+
+	static bool Contains(Rect r, float x, float y) => x >= r.X && x < r.Right && y >= r.Y && y < r.Bottom;
 
 	protected void RecordUIStack()
 	{
