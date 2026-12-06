@@ -68,14 +68,6 @@ public abstract class App
 			let lastElem = lastFrameStack.At(i);
 			let currentElem = currentFrameStack.At(i);
 
-			/*if (lastElem case .Obj(let a) && currentElem case .Obj(let b))
-			{
-				if (a.GetType() != b.GetType())
-				{
-					return true;
-				}
-			}*/
-
 			if ((lastElem case .Value(let a) && currentElem case .Value(let b)))
 			{
 				if (a.VariantType == typeof(StringView) && b.VariantType == typeof(StringView))
