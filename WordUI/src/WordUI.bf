@@ -1,11 +1,17 @@
 using System;
 using System.Collections;
+using System.Diagnostics;
 
 namespace WordUI;
 
 public static class WordUI
 {
 	public static uint64 CurrentWidgetId { get; private set; }
+
+	/// Restores the widget that postfix configuration words act on after a
+	/// conditional scope (Hovered, Pressed, ...) has run its body, so widgets
+	/// created inside the body don't leak into the surrounding scope.
+	public static void RestoreCurrentWidgetId(uint64 id) => CurrentWidgetId = id;
 
 	enum Mode
 	{

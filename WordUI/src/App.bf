@@ -42,6 +42,8 @@ public abstract class App
 
 	protected void RunUI()
 	{
+		ComputeConditions();
+
 		RecordUIStack();
 
 		if (IsNewUI())
@@ -50,8 +52,6 @@ public abstract class App
 			root = WordUI.Build(currentFrameStack);
 			layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
 		}
-
-		ComputeConditions();
 
 		RenderUI();
 
@@ -113,12 +113,19 @@ public abstract class App
 
 	public bool IsActive(uint64 id, ConditionFlags flag)
 	{
-	    return conditions.ContainsKey(id) && (conditions[id] & flag) != .None;
+	    if (!conditions.ContainsKey(id))
+	        return false;
+
+		return conditions[id].HasFlag(flag);
 	}
 
 	protected void ComputeConditions()
 	{
 		conditions.Clear();
+
+		if (root == null)
+			return;
+
 		let p = GetPointerInput();
 		MarkHitChain(root, p.X, p.Y, p.IsDown);
 	}
@@ -131,7 +138,9 @@ public abstract class App
 	    // ancestor is in the hit chain too — mark on the way down
 	    SetCondition(w.Id, .Hovered);
 	    if (down)
+		{
 	        SetCondition(w.Id, .Pressed);
+		}
 
 	    let kids = w.GetComponent<ChildrenComponent>();
 	    if (kids != null)
@@ -151,10 +160,8 @@ public abstract class App
 
 	void SetCondition(uint64 id, ConditionFlags flag)
 	{
-	    if (conditions.ContainsKey(id))
-	        conditions[id] |= flag;
-	    else
-	        conditions[id] = flag;
+	    ConditionFlags current = conditions.ContainsKey(id) ? conditions[id] : .None;
+	    conditions[id] = current | flag;
 	}
 
 	static bool Contains(Rect r, float x, float y) => x >= r.X && x < r.Right && y >= r.Y && y < r.Bottom;
@@ -178,24 +185,36 @@ public abstract class App
 
 	void DrawWidget(Widget widget)
 	{
-		for (let component in widget.Components.Values)
+	    for (let component in widget.Components.Values)
 		{
-			if (component is DrawableComponent)
+	        if (component is DrawableComponent)
 			{
-				let drawable = (component as DrawableComponent);
-
-				drawable.DrawBackground(Painter, widget, widget.Bounds);
-				drawable.DrawContent(Painter, widget, widget.Bounds);
-				drawable.DrawForeground(Painter, widget, widget.Bounds);
+	            (component as DrawableComponent).DrawBackground(Painter, widget, widget.Bounds);
 			}
 		}
 
-		let children = widget.GetComponent<ChildrenComponent>();
-		if (children != null)
+	    for (let component in widget.Components.Values)
 		{
-			for (let child in children.Items)
+	        if (component is DrawableComponent)
 			{
-				DrawWidget(child);
+	            (component as DrawableComponent).DrawContent(Painter, widget, widget.Bounds);
+			}
+		}
+
+	    let children = widget.GetComponent<ChildrenComponent>();
+	    if (children != null)
+		{
+	        for (let child in children.Items)
+			{
+	            DrawWidget(child);
+			}
+		}
+
+	    for (let component in widget.Components.Values)
+		{
+	        if (component is DrawableComponent)
+			{
+	            (component as DrawableComponent).DrawForeground(Painter, widget, widget.Bounds);
 			}
 		}
 	}

@@ -6,11 +6,13 @@ extension WordUI
 {
 	public static void Pressed(delegate void() body)
 	{
-	    if (App.Instance != null && App.Instance.IsActive(CurrentWidgetId, .Pressed))
+	    let id = CurrentWidgetId;
+	    if (App.Instance != null && App.Instance.IsActive(id, .Pressed))
 	    {
 	        Push(.Open("Pressed", false));
 	        body();
 	        Push(.Close("Pressed", false));
 	    }
+	    RestoreCurrentWidgetId(id);
 	}
 }
