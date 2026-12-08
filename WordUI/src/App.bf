@@ -17,7 +17,11 @@ public abstract class App
 	OpStack currentFrameStack;
 	OpStack lastFrameStack = null;
 
-	Dictionary<uint64, ConditionFlags> conditions = new .() ~ delete _;
+	Dictionary<uint64, EventFlags> conditions = new .() ~ delete _;
+	PointerInput lastPointer;
+	uint64 pressedWidgetId;
+	uint64 topHoveredId;
+	float dragSlop = 10;
 
 	public abstract void Run();
 	public abstract void UI();
@@ -42,7 +46,7 @@ public abstract class App
 
 	protected void RunUI()
 	{
-		ComputeConditions();
+		ComputeEvents();
 
 		RecordUIStack();
 
@@ -53,6 +57,7 @@ public abstract class App
 			layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
 		}
 
+		UpdateWidgets(root);
 		RenderUI();
 
 		lastFrameStack = currentFrameStack;
@@ -97,6 +102,16 @@ public abstract class App
 						return true;
 					}
 				}
+				else if (a.VariantType == typeof(Variant) && b.VariantType == typeof(Variant))
+				{
+					var aVal = a.Get<Variant>();
+					var bVal = b.Get<Variant>();
+
+					if (aVal.DataPtr != bVal.DataPtr)
+					{
+						return true;
+					}
+				}
 				else if (a != b)
 				{
 					return true;
@@ -111,7 +126,7 @@ public abstract class App
 		return false;
 	}
 
-	public bool IsActive(uint64 id, ConditionFlags flag)
+	public bool IsActive(uint64 id, EventFlags flag)
 	{
 	    if (!conditions.ContainsKey(id))
 	        return false;
@@ -119,7 +134,7 @@ public abstract class App
 		return conditions[id].HasFlag(flag);
 	}
 
-	protected void ComputeConditions()
+	protected void ComputeEvents()
 	{
 		conditions.Clear();
 
@@ -127,20 +142,21 @@ public abstract class App
 			return;
 
 		let p = GetPointerInput();
-		MarkHitChain(root, p.X, p.Y, p.IsDown);
+
+		MarkHoveredWidget(root, p.X, p.Y);
+		SetPressedClickedDragged(p);
+
+		lastPointer = p;
 	}
 
-	protected void MarkHitChain(Widget w, float x, float y, bool down)
+	protected void MarkHoveredWidget(Widget w, float x, float y)
 	{
 	    if (!Contains(w.Bounds, x, y))
 	        return;
 
 	    // ancestor is in the hit chain too — mark on the way down
 	    SetCondition(w.Id, .Hovered);
-	    if (down)
-		{
-	        SetCondition(w.Id, .Pressed);
-		}
+		topHoveredId = w.Id;
 
 	    let kids = w.GetComponent<ChildrenComponent>();
 	    if (kids != null)
@@ -151,16 +167,56 @@ public abstract class App
 	            let child = kids.Items[i];
 	            if (Contains(child.Bounds, x, y))
 	            {
-	                MarkHitChain(child, x, y, down);
+	                MarkHoveredWidget(child, x, y);
 	                return;   // stop at first (topmost) hit
 	            }
 	        }
 	    }
 	}
 
-	void SetCondition(uint64 id, ConditionFlags flag)
+	protected void SetPressedClickedDragged(PointerInput currentPointer)
 	{
-	    ConditionFlags current = conditions.ContainsKey(id) ? conditions[id] : .None;
+		let down = currentPointer.IsDown;
+		let wasDown = lastPointer.IsDown;
+
+		if (down && !wasDown)
+		{
+			pressedWidgetId = topHoveredId;
+
+			if (pressedWidgetId != 0)
+			{
+				SetCondition(pressedWidgetId, .Pressed);
+				SetCondition(pressedWidgetId, .Focused);
+			}
+		}
+		else if (!down && wasDown)
+		{
+			if (pressedWidgetId != 0)
+			{
+				if (topHoveredId == pressedWidgetId)
+				{
+					SetCondition(pressedWidgetId, .Clicked);
+				}
+				pressedWidgetId = 0;
+			}
+		}
+		else if (down && pressedWidgetId != 0)
+		{
+			SetCondition(pressedWidgetId, .Pressed);
+
+			let dX = currentPointer.X - lastPointer.X;
+			let dY = currentPointer.Y - lastPointer.Y;
+
+			if (dX*dX + dY*dY > dragSlop*dragSlop)
+			{
+				SetCondition(pressedWidgetId, .Dragged);
+			}
+		}
+	}
+
+	void SetCondition(uint64 id, EventFlags flag)
+	{
+	    EventFlags current = conditions.ContainsKey(id) ? conditions[id] : .None;
 	    conditions[id] = current | flag;
 	}
 
@@ -215,6 +271,27 @@ public abstract class App
 	        if (component is DrawableComponent)
 			{
 	            (component as DrawableComponent).DrawForeground(Painter, widget, widget.Bounds);
+			}
+		}
+	}
+
+	void UpdateWidgets(Widget widget)
+	{
+		for (let c in widget.Components.Values)
+		{
+			if (c is UpdateableComponent)
+			{
+				(c as UpdateableComponent).Update(widget);
+			}
+		}
+
+		let kids = widget.GetComponent<ChildrenComponent>();
+
+		if (kids != null)
+		{
+			for (let k in kids.Items)
+			{
+				UpdateWidgets(k);
 			}
 		}
 	}

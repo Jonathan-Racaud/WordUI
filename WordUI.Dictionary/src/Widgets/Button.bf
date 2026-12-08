@@ -8,14 +8,17 @@ extension WordUI
 	{
 		Push(.Widget("Button"));
 		Background(scope () => {
-			Colour(.(80, 80, 80, 255));
+			Colour(.Green);
 			Radius(4);
 		});
+		Size(.Unconstrained, .Unconstrained);
 	}
 
 	public static void Button(String text)
 	{
 		Button();
+		Push(.Component("Text", => TextComponent.Ctor));
 		Text(text);
+		Colour(.White);
 	}
 }

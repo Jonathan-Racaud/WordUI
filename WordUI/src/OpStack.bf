@@ -79,14 +79,14 @@ class OpStack
 		Error!("Failed to pop a component");
 	}
 
-	public BehaviorCtor PopBehavior()
+	/*public BehaviorCtor PopBehavior()
 	{
 		if (Pop() case .Behavior(let v)) {
 			return v;
 		}
 
 		Error!("Failed to pop a value");
-	}
+	}*/
 
 	public bool IsEmpty => stack.IsEmpty;
 	public int Count => stack.Count;

@@ -53,7 +53,7 @@ extension App
 			}
 		}*/
 
-		// Behaviors (event handlers)
+		/*// Behaviors (event handlers)
 		for (let b in w.Behaviors)
 		{
 			let d = scope String();
@@ -64,7 +64,7 @@ extension App
 				if (!props.IsEmpty) props.Append(' ');
 				props.Append(d);
 			}
-		}
+		}*/
 
 		/*if (!props.IsEmpty) props.Append(' ');
 		props.AppendF(" Padding={}", w.Padding);

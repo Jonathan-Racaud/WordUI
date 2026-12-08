@@ -90,7 +90,7 @@ public static class WordUI
 	public static Variant 		PopValue() => stackBuffer.Current.PopValue();
 	public static PropertyCtor	PopProperty() => stackBuffer.Current.PopProperty();
 	public static ComponentCtor	PopComponent() => stackBuffer.Current.PopComponent();
-	public static BehaviorCtor	PopBehavior() => stackBuffer.Current.PopBehavior();
+	/*public static BehaviorCtor	PopBehavior() => stackBuffer.Current.PopBehavior();*/
 
 	//----- Build Stack Operations
 	/*public*/ static void			BuildStackPush(BuildItem item) => buildStack.Push(item);
@@ -121,8 +121,7 @@ public static class WordUI
 			id: id,
 			name: name,
 			components: new .(),
-			properties: new .(),
-			behaviors: new .()
+			properties: new .()
 		);
 
 		BuildStackPush(.Widget(w));
@@ -132,7 +131,6 @@ public static class WordUI
 
 	static void Attach<T>(String name) where T: Component => Push(.Component(name, => T.Ctor));
 	static void Attach<T>() where T: Property => Push(.Property(=> T.Ctor));
-	static void Attach<T>() where T: Behavior => Push(.Behavior(=> T.Ctor));
 
 	static void Attach(String name, Component c)
 	{
@@ -142,11 +140,6 @@ public static class WordUI
 	static void Attach(Property p)
 	{
 		BuildStackTop().AttachProperty(p);
-	}
-
-	static void Attach(Behavior b)
-	{
-		BuildStackTop().AttachBehavior(b);
 	}
 
 	public static Widget Build(OpStack opStack)
@@ -235,9 +228,6 @@ public static class WordUI
 				{
 					Attach(prop);
 				}
-			case .Behavior(let ctor):
-				let behavior = ctor();
-				Attach(behavior as Behavior);
 			default:
 				break;
 			}

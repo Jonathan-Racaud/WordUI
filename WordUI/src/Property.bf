@@ -22,6 +22,8 @@ public struct PropertyAttribute<T>: Attribute, IOnTypeInit,
 		let typeName = type.GetName(..scope .());
 		let genericTypeName = typeof(T).GetName(..scope .());
 
+		let ctorParam = typeof(T) == typeof(Variant) ? "v" : scope $"v.Get<{genericTypeName}>()";
+
 		let destructor = scope $"""
 		public ~this()
 			{{
@@ -39,7 +41,7 @@ public struct PropertyAttribute<T>: Attribute, IOnTypeInit,
 
 			{typeof(T).IsObject ? destructor : "public ~this() {}"}
 
-			public static Object Ctor(Variant v) {{ return new {typeName}(v.Get<{genericTypeName}>()); }}
+			public static Object Ctor(Variant v) {{ return new {typeName}({ctorParam}); }}
 
 			public void Describe(String outStr)
 			{{
@@ -110,7 +112,7 @@ public struct PropertyObjectAttribute<T>: Attribute, IOnTypeInit,
 				Value = value;
 			}}
 
-			public static Object Ctor(Variant v) {{ return new {typeName}(v.Get<String>()); }}
+			public static Object Ctor(Variant v) {{ return new {typeName}(v.Get<Object>()); }}
 
 			public void Describe(String outStr)
 			{{

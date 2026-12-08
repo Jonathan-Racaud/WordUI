@@ -28,6 +28,11 @@ public interface LayoutComponent: MeasurableComponent
 	public void Arrange(Widget owner, Rect bounds);
 }
 
+public interface UpdateableComponent: Component
+{
+	public void Update(Widget owner);
+}
+
 [Component("Children")]
 public class ChildrenComponent
 {

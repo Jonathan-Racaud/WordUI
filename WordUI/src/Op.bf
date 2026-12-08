@@ -13,7 +13,6 @@ enum Op: IDisposable
 	case Widget(StringView);
 	case Property(PropertyCtor);
 	case Component(StringView, ComponentCtor);
-	case Behavior(BehaviorCtor);
 	case Open(StringView, bool isContainer);
 	case Close(StringView, bool isContainer);
 	case OpenComponent(StringView, ComponentCtor);

@@ -11,15 +11,13 @@ public sealed class Widget
 
 	public Dictionary<String, Component> Components { get; private set; } ~ DeleteDictionaryAndKeysAndValues!(_);
 	public List<Property> Properties { get; private set; } ~ DeleteContainerAndItems!(_);
-	public List<Behavior> Behaviors { get; private set; } ~ DeleteContainerAndItems!(_);
 
-	public this(uint64 id, StringView name, Dictionary<String, Component> components, List<Property> properties, List<Behavior> behaviors)
+	public this(uint64 id, StringView name, Dictionary<String, Component> components, List<Property> properties)
 	{
 		Id = id;
 		Name.Set(name);
 		Components = components;
 		Properties = properties;
-		Behaviors = behaviors;
 	}
 
 	public T GetComponent<T>() where T : Component
@@ -97,37 +95,6 @@ public sealed class Widget
 		Properties.Add(p);
 	}
 
-	public T GetBehavior<T>() where T : Behavior
-	{
-		for (let b in Behaviors)
-		{
-			if (b is T)
-			{
-				return (T)b;
-			}
-		}
-
-		return default;
-	}
-
-	public T RequireBehavior<T>(StringView word) where T : Behavior
-	{
-		let t = GetBehavior<T>();
-		if (t == null)
-			Fail!(scope $"{Name} has no {typeof(T).GetName(.. scope .())} behavior — {word} does not apply to it");
-		return t;
-	}
-
-	public void AttachBehavior(Behavior b)
-	{
-		for (let existing in Behaviors)
-		{
-			if (existing.GetType() == b.GetType())
-				Fail!(scope $"{Name} already has a {b.GetType().GetName(.. scope .())} behavior");
-		}
-		Behaviors.Add(b);
-	}
-
 	public static bool operator ==(Widget lhs, Widget rhs)
 	{
 		if (lhs.Name != rhs.Name)
@@ -141,11 +108,6 @@ public sealed class Widget
 		}
 
 		if (lhs.Properties.Count != rhs.Properties.Count)
-		{
-			return false;
-		}
-
-		if (lhs.Behaviors.Count != rhs.Behaviors.Count)
 		{
 			return false;
 		}
@@ -177,22 +139,6 @@ public sealed class Widget
 			}
 
 			if (lhsProp.Describe(..scope .()) != rhsProp.Describe(..scope .()))
-			{
-				return false;
-			}
-		}
-
-		for (let i in 0..<lhs.Behaviors.Count)
-		{
-			let lhsBeh = lhs.Behaviors[i];
-			let rhsBeh = rhs.Behaviors[i];
-
-			if (lhsBeh.GetType() != rhsBeh.GetType())
-			{
-				return false;
-			}
-
-			if (lhsBeh.Describe(..scope .()) != rhsBeh.Describe(..scope .()))
 			{
 				return false;
 			}
