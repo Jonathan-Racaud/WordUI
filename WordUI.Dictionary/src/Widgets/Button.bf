@@ -8,10 +8,15 @@ extension WordUI
 	{
 		Push(.Widget("Button"));
 		Background(scope () => {
-			Colour(.Green);
+			Colour(.Black);
+			Radius(4);
+		});
+		Border(scope () => {
+			Colour(.Blue);
 			Radius(4);
 		});
 		Size(.Unconstrained, .Unconstrained);
+		Padding(.(12, 12, 12, 12));
 	}
 
 	public static void Button(String text)

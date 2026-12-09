@@ -44,10 +44,22 @@ public abstract class App
 		delete root;
 	}
 
-	protected void RunUI()
+	// Phase 1 - input -> data. Call this BEFORE the app renders its own scene so
+	// bound values (slider, text input) are fresh for the scene and for the record
+	// pass. Does no drawing.
+	protected void UpdateUI()
 	{
 		ComputeEvents();
 
+		if (root != null)
+			UpdateWidgets(root);
+	}
+
+	// Phase 2 - record, build, layout and draw. Call this AFTER the app renders
+	// its scene so the UI is drawn as a layer on top, reading the values written
+	// by UpdateUI this same frame.
+	protected void RenderUI()
+	{
 		RecordUIStack();
 
 		if (IsNewUI())
@@ -57,10 +69,17 @@ public abstract class App
 			layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
 		}
 
-		UpdateWidgets(root);
-		RenderUI();
+		DrawUI();
 
 		lastFrameStack = currentFrameStack;
+	}
+
+	// Convenience for apps that don't interleave their own drawing: advances
+	// input/data then renders the UI in one call, matching the old RunUI.
+	protected void RunUI()
+	{
+		UpdateUI();
+		RenderUI();
 	}
 
 	protected bool IsNewUI()
@@ -229,7 +248,7 @@ public abstract class App
 		currentFrameStack = WordUI.EndRecord();
 	}
 
-	protected void RenderUI()
+	void DrawUI()
 	{
 		if (Painter == null)
 		{

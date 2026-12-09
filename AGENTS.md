@@ -30,7 +30,8 @@ Key files:
 - `WordUI/src/WordUI.bf` — the static builder, record/build passes, container open/close.
 - `WordUI/src/LayoutEngine.bf` — the measure + arrange passes.
 - `WordUI/src/App.bf` — `App` base class (abstract `Run`/`UI`/`Resize`/`GetPointerInput`;
-  `RunUI` drives the frame: compute events, record/build, update, render).
+  `UpdateUI` runs input -> data writes before the app's scene draw; `RenderUI` runs
+  record/build/layout/draw on top; `RunUI` calls both in sequence).
 - `WordUI/src/EventFlags.bf` — the `EventFlags` enum (`Focused`/`Hovered`/`Pressed`/`Dragged`/`Clicked`).
 - `WordUI/src/PointerInput.bf` — pointer state (`X`/`Y`/`IsDown`).
 - `WordUI/src/IPainter.bf` — the painter interface.
@@ -64,8 +65,9 @@ Component interfaces (`WordUI/src/Component.bf`):
 - `DrawableComponent` — `DrawBackground` / `DrawContent` / `DrawForeground`.
 - `MeasurableComponent` — `Dimension Measure(Widget owner, Dimension constraints)`.
 - `LayoutComponent : MeasurableComponent` — adds `Arrange(Widget owner, Rect bounds)`.
-- `UpdateableComponent` — `Update(Widget owner)`; called every frame (after layout) by
-  `App.UpdateWidgets`, which walks the widget tree.
+- `UpdateableComponent` — `Update(Widget owner)`; called every frame by
+  `App.UpdateWidgets` (which walks the widget tree) during the `UpdateUI` phase, i.e.
+  BEFORE record/layout, so writes it makes are visible the same frame.
 - `ChildrenComponent` — a component holding `List<Widget> Items`; how a container stores
   its kids.
 
@@ -124,7 +126,7 @@ Spacing(8);   // applies to the HStack (now on top)
 Pointer state is a `PointerInput` (`X`, `Y`, `IsDown`), supplied each frame by the app via
 `App.GetPointerInput()` (the Raylib backend translates mouse input into one).
 
-Each frame `App.RunUI` calls `ComputeEvents()`, which:
+Each frame `App.UpdateUI` calls `ComputeEvents()`, which:
 
 1. hit-tests the pointer against the widget tree (`MarkHoveredWidget`) — sets `.Hovered`
    on the whole ancestor chain and records the topmost hovered widget, then
@@ -154,10 +156,12 @@ Clicked(scope () => {
 
 ### Per-frame components
 
-Components that need to run logic every frame implement `UpdateableComponent` and check
-`App.Instance.IsActive(owner.Id, flag)`. `SliderComponent`
+Components that need to write bound data from input every frame implement
+`UpdateableComponent` and check `App.Instance.IsActive(owner.Id, flag)`. Their `Update`
+runs in the `UpdateUI` phase — before the record pass and before the app's own scene draw
+— so the value they write is fresh for both. `SliderComponent`
 (`WordUI.Dictionary/src/Components/SliderComponent.bf`) is the reference example: while
-`.Pressed`, it reads `RefProperty` (a `void*` to a `float`), plus `MinProperty`,
+`.Pressed`, it reads `MutableProperty` (a `Ptr` to a `float`), plus `MinProperty`,
 `MaxProperty`, and `StepProperty`, and writes the snapped value back through the pointer.
 
 ## Layout engine (`WordUI/src/LayoutEngine.bf`)
@@ -170,7 +174,7 @@ Two passes:
    `widget.Bounds = bounds` first, then calls `layout.Arrange`, then recurses into `Children`.
 
 **Root sizing:** the root's bounds equal the `available` rect passed to `LayoutEngine.Run`
-(`App.RunUI` passes a `(0, 0, Dimensions.Width, Dimensions.Height)` rect). Containers must
+(`App.RenderUI` passes a `(0, 0, Dimensions.Width, Dimensions.Height)` rect). Containers must
 NOT hardcode app-size `Sizing` — the root fills automatically, and a hardcoded size breaks
 nesting (a parent reads a child's `Sizing` and applies it).
 
@@ -219,6 +223,10 @@ overwrite the matching axis property, so the later word wins on that axis.
 - **SDL backend is stale** (`SDLPainter` uses `Size`/`Color`; `IPainter` uses
   `Dimension`/`Couleur`). `RaylibBackend.bf` is commented out.
 - The color struct is `Couleur` and the word is `Colour`.
+- **Attach `SliderComponent` to a fixed-size track, never a widget whose bounds depend
+  on the bound value** (e.g. a label showing the value). The slider maps `pointer.X` using
+  `owner.Bounds`; if those bounds change with the value, value → text → bounds → value forms
+  a feedback loop that oscillates between a few snapped values even when the pointer is still.
 
 ## Status / roadmap
 

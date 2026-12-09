@@ -2,9 +2,7 @@ using System;
 namespace WordUI;
 
 [Component("Slider")]
-class SliderComponent {}
-
-extension SliderComponent: UpdateableComponent
+class SliderComponent: UpdateableComponent
 {
 	Ptr   ValuePtr() => GetProperty<MutableProperty>()?.Value ?? .Null;
 	float MinOf()    => GetProperty<MinProperty>()?.Value ?? 0;
