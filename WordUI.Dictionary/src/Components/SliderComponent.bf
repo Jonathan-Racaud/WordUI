@@ -6,10 +6,10 @@ class SliderComponent {}
 
 extension SliderComponent: UpdateableComponent
 {
-	float* ValuePtr() { let p = GetProperty<RefProperty>(); return p == null ? null : (float*)(void*)p.Value; }
-	float MinOf()     { let p = GetProperty<MinProperty>();  return p == null ? 0f : p.Value; }
-	float MaxOf()     { let p = GetProperty<MaxProperty>();  return p == null ? 1f : p.Value; }
-	float StepOf()    { let p = GetProperty<StepProperty>(); return p == null ? 0f : p.Value; }
+	Ptr   ValuePtr() => GetProperty<MutableProperty>()?.Value ?? .Null;
+	float MinOf()    => GetProperty<MinProperty>()?.Value ?? 0;
+	float MaxOf()    => GetProperty<MaxProperty>()?.Value ?? 1;
+	float StepOf()   => GetProperty<StepProperty>()?.Value ?? 0;
 
 	public void Update(Widget owner)
 	{
@@ -17,8 +17,13 @@ extension SliderComponent: UpdateableComponent
 
 		var ptr = ValuePtr();
 
-		if (ptr == null)
-		{	
+		if (ptr.IsNull)
+		{
+			return;
+		}
+
+		if (ptr.Not<float>())
+		{
 			return;
 		}
 
@@ -28,7 +33,7 @@ extension SliderComponent: UpdateableComponent
 		let t = Math.Clamp((pointer.X - bounds.X) / bounds.Width, 0, 1);
 		let raw = MinOf() + t * (MaxOf() - MinOf());
 
-		*(ptr) = Snap(raw);
+		ptr.Set<float>(Snap(raw));
 	}
 
 	float Snap(float raw)

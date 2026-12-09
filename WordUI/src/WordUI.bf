@@ -93,12 +93,12 @@ public static class WordUI
 	/*public static BehaviorCtor	PopBehavior() => stackBuffer.Current.PopBehavior();*/
 
 	//----- Build Stack Operations
-	/*public*/ static void			BuildStackPush(BuildItem item) => buildStack.Push(item);
-	/*public*/ static BuildItem		BuildStackPeek() => buildStack.Peek();
-	/*public*/ static BuildItem		BuildStackPop() => buildStack.Pop();
-	/*public*/ static Widget 		BuildStackPopWidget() => buildStack.PopWidget();
-	/*public*/ static Variant 		BuildStackPopValue() => buildStack.PopValue();
-	/*public*/ static StringView	BuildStackPopMark() => buildStack.PopMark();
+	static void			BuildStackPush(BuildItem item) => buildStack.Push(item);
+	static BuildItem	BuildStackPeek() => buildStack.Peek();
+	static BuildItem	BuildStackPop() => buildStack.Pop();
+	static Widget 		BuildStackPopWidget() => buildStack.PopWidget();
+	static Variant 		BuildStackPopValue() => buildStack.PopValue();
+	static StringView	BuildStackPopMark() => buildStack.PopMark();
 
 	/*public*/ static Widget BuildStackTop()
 	{

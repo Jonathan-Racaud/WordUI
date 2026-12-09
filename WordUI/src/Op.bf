@@ -5,7 +5,6 @@ namespace WordUI;
 
 public typealias PropertyCtor = function Object(Variant);
 public typealias ComponentCtor = function Object();
-public typealias BehaviorCtor = function Object();
 
 enum Op: IDisposable
 {
