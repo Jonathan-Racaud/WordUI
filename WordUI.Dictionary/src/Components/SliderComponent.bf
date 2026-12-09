@@ -20,18 +20,29 @@ class SliderComponent: UpdateableComponent
 			return;
 		}
 
-		if (ptr.Not<float>())
+		if (ptr.Not<float>() && ptr.Not<int>())
 		{
 			return;
 		}
 
 		let pointer = App.Instance.GetPointerInput();
 		let bounds = owner.Bounds;
+		let orientation = GetProperty<OrientationProperty>()?.Value ?? .Horizontal;
 
-		let t = Math.Clamp((pointer.X - bounds.X) / bounds.Width, 0, 1);
+		let t = orientation == .Horizontal
+			? Math.Clamp((pointer.X - bounds.X) / bounds.Width, 0, 1)
+			: Math.Clamp(1 - (pointer.Y - bounds.Y) / bounds.Height, 0, 1);
+
 		let raw = MinOf() + t * (MaxOf() - MinOf());
 
-		ptr.Set<float>(Snap(raw));
+		if (ptr.Is<float>())
+		{
+			ptr.Set<float>(Snap(raw));
+		}
+		else
+		{
+			ptr.Set<int>((.)Snap(raw));
+		}
 	}
 
 	float Snap(float raw)

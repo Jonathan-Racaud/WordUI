@@ -1,0 +1,18 @@
+using System;
+namespace WordUI;
+
+extension WordUI
+{
+	public static void Slider(Ptr value)
+	{
+		Push(.Widget("Slider"));
+		Push(.Component("Slider", => SliderComponent.Ctor));
+		Background(scope () => { Colour(.(128, 128, 128)); Radius(3); Height(.Fixed(5)); });
+		Bar(scope () => { Colour(.Blue); Radius(3); });
+		Marker(scope () => { Colour(.Red); Thickness(12); Radius(6); });
+		Mutable(value);
+		Orientation(.Horizontal);
+		Width(.Fixed(200f));
+		Height(.Fixed(24f));
+	}
+}
