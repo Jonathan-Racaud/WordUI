@@ -74,7 +74,7 @@ public class SDLPainter : IPainter
 	}
 
 	// Fill a rectangle with a solid color.
-	public void FillRect(Rect rect, Color color)
+	public void FillRect(Rect rect, Couleur color)
 	{
 		SDL_SetRenderDrawColor(mRenderer, color.R, color.G, color.B, color.A);
 		SDL_FRect r = .() { x = rect.X, y = rect.Y, w = rect.Width, h = rect.Height };
@@ -83,13 +83,13 @@ public class SDLPainter : IPainter
 
 	// Fill a rounded rectangle. TODO: use SDL_RenderFillRoundedRect when the
 	// Beef SDL3 bindings expose it.
-	public void FillRoundRect(Rect rect, float radius, Color color)
+	public void FillRoundRect(Rect rect, float radius, Couleur color)
 	{
 		FillRect(rect, color);
 	}
 
 	// Stroke a rectangle outline with a solid color.
-	public void DrawRect(Rect rect, Color color)
+	public void DrawRect(Rect rect, Couleur color)
 	{
 		SDL_SetRenderDrawColor(mRenderer, color.R, color.G, color.B, color.A);
 		SDL_FRect r = .() { x = rect.X, y = rect.Y, w = rect.Width, h = rect.Height };
@@ -98,13 +98,13 @@ public class SDLPainter : IPainter
 
 	// Stroke a rounded rectangle outline. TODO: use SDL_RenderRoundedRect when
 	// the Beef SDL3 bindings expose it.
-	public void DrawRoundRect(Rect rect, float radius, float width, Color color)
+	public void DrawRoundRect(Rect rect, float radius, float width, Couleur color)
 	{
 		DrawRect(rect, color);
 	}
 
 	// Render text at a position with the given color.
-	public void DrawText(StringView text, float x, float y, Color color)
+	public void DrawText(StringView text, float x, float y, Couleur color)
 	{
 		let cStr = text.ToScopeCStr!();
 		let sdlColor = SDL_Color() { r = color.R, g = color.G, b = color.B, a = color.A };
@@ -123,7 +123,7 @@ public class SDLPainter : IPainter
 	}
 
 	// Measure text dimensions at the current font size.
-	public Size MeasureText(StringView text)
+	public Dimension MeasureText(StringView text)
 	{
 		let cStr = text.ToScopeCStr!();
 		int32 w = 0, h = 0;
