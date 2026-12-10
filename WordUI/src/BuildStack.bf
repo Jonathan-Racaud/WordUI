@@ -3,6 +3,10 @@ using System.Collections;
 
 namespace WordUI;
 
+/**
+This represent the stack of built UI element built from an `OpStack`.
+It is meant to be used to build the final UI Tree used for rendering.
+*/
 class BuildStack
 {
 	List<BuildItem> stack = new .() ~ DeleteContainerAndDisposeItems!(_);
