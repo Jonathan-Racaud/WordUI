@@ -17,22 +17,25 @@ class ProgressMarkerComponent : DrawableComponent
 		let t = ProgressRange.T(w);
 		let color = ColourOf();
 		let radius = RadiusOf();
+		let thickness = (float)ThicknessOf();
+
+		float thumbW = DrawableSizing.Axis(b.Width, DrawableSizing.WidthOf(Properties), thickness);
+		float thumbH = DrawableSizing.Axis(b.Height, DrawableSizing.HeightOf(Properties), thickness);
+
+		if (thumbW <= 0 || thumbH <= 0)
+			return;
 
 		if (OrientOf() == .Horizontal)
 		{
-			float len = (float)ThicknessOf();
-			if (len <= 0)
-				len = b.Height;
-			let x = b.X + (b.Width - len) * t;
-			p.FillRoundRect(Rect(x, b.Y, len, b.Height), (float)radius, Paint.Solid(color));
+			let x = b.X + (b.Width - thumbW) * t;
+			let y = b.Y + (b.Height - thumbH) / 2;
+			p.FillRoundRect(Rect(x, y, thumbW, thumbH), (float)radius, Paint.Solid(color));
 		}
 		else
 		{
-			float len = (float)ThicknessOf();
-			if (len <= 0)
-				len = b.Width;
-			let y = b.Y + (b.Height - len) * (1 - t);
-			p.FillRoundRect(Rect(b.X, y, b.Width, len), (float)radius, Paint.Solid(color));
+			let x = b.X + (b.Width - thumbW) / 2;
+			let y = b.Y + (b.Height - thumbH) * (1 - t);
+			p.FillRoundRect(Rect(x, y, thumbW, thumbH), (float)radius, Paint.Solid(color));
 		}
 	}
 }

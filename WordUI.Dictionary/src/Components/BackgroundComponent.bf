@@ -9,8 +9,9 @@ class BackgroundComponent: DrawableComponent
 	{
 		let color = GetProperty<ColorProperty>()?.Value ?? .Black;
 		let radius = GetProperty<RadiusProperty>()?.Value ?? 0;
+		let rect = DrawableSizing.Resolve(bounds, DrawableSizing.WidthOf(Properties), DrawableSizing.HeightOf(Properties));
 
-		canvas.FillRoundRect(bounds, (float)radius, Paint.Solid(color));
+		canvas.FillRoundRect(rect, (float)radius, Paint.Solid(color));
 	}
 
 	public void DrawContent(ICanvas canvas, Widget widget, Rect bounds)

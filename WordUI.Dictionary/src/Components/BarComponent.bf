@@ -13,10 +13,12 @@ class BarComponent : DrawableComponent
 	public void DrawContent(ICanvas p, Widget w, Rect b)
 	{
 		let t = ProgressRange.T(w);
-		float x = b.X;
-		float y = b.Y;
-		float width = b.Width;
-		float height = b.Height;
+		let track = DrawableSizing.Resolve(b, DrawableSizing.WidthOf(Properties), DrawableSizing.HeightOf(Properties));
+
+		float x = track.X;
+		float y = track.Y;
+		float width = track.Width;
+		float height = track.Height;
 
 		if (OrientOf() == .Horizontal)
 		{
@@ -25,7 +27,7 @@ class BarComponent : DrawableComponent
 		else
 		{
 			height *= t;
-			y += b.Height - height;
+			y += track.Height - height;
 		}
 
 		if (width <= 0 || height <= 0)
