@@ -4,6 +4,9 @@ using System.Diagnostics;
 
 namespace WordUI;
 
+/**
+The class that app developer use to build their UI or that widget designer extend to provide new words for building UI.
+*/
 public static class WordUI
 {
 	public static uint64 CurrentWidgetId { get; private set; }

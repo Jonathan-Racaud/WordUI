@@ -10,6 +10,9 @@ class IDScope
 	public Dictionary<uint64, int> Counters = new .() ~ delete _;
 }
 
+/**
+Tracks widgets using deterministic and stable IDs across frames. Also assigns the next available ID to a widget.
+*/
 class WidgetIDTracker
 {
 	const uint64 Fnv1aPrime = 0x100000001B3UL;

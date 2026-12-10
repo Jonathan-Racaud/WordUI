@@ -3,6 +3,13 @@ using System.Collections;
 
 namespace WordUI;
 
+/**
+WordUI uses widgets as bags of components and properties which are attached at build time from an `OpStack` which represents the different
+operations needed to build the UI.
+
+This class is meant to be used internally by the framework only and never by the app developer nor the widget designers which creates the UI through "words" that pushes the
+UI descriptions (properties, components, etc).
+*/
 public sealed class Widget
 {
 	public uint64 Id;

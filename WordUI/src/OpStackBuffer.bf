@@ -1,5 +1,9 @@
 namespace WordUI;
 
+/**
+This class mimics the framebuffer ideas found in graphics library and context so the framework always have access to the last two
+recorded `OpStack` while using a third one to record the new one.
+*/
 class OPStackBuffer
 {
 	OpStack stackA = new .() ~ delete _;

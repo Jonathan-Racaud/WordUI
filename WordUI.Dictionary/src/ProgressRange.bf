@@ -23,12 +23,12 @@ static class ProgressRange
 
 		if (m.Value.Is<float>())
 		{
-			return *(m.Value.Get<float>());
+			return *(m.Value.TryGet<float>());
 		}
 
 		if (m.Value.Is<int>())
 		{
-			return *(m.Value.Get<int>());
+			return *(m.Value.TryGet<int>());
 		}
 
 		return 0;

@@ -1,6 +1,9 @@
 using System;
 namespace WordUI;
 
+/**
+Represents the different events that can occur during an App lifetime and that widget can be associated with.
+*/
 enum EventFlags
 {
 	None = 0,

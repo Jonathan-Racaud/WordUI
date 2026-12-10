@@ -1,6 +1,9 @@
 using System;
 namespace WordUI;
 
+/**
+Orchestrate the Layout stage of the framework by delegating the measurement and arrangement of widgets to LayoutComponents a widget might have.
+*/
 public class LayoutEngine
 {
 	public void Run(Widget root, Rect available)

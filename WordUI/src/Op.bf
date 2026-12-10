@@ -6,6 +6,11 @@ namespace WordUI;
 public typealias PropertyCtor = function Object(Variant);
 public typealias ComponentCtor = function Object();
 
+/**
+Represent the different operations that will lead to the final UI tree.
+Those operations are at the core of what the WordUI framework tries to be.
+They are recorded in an `OpStack` that is used to perform UI diffing without requiring heavy heap allocation at that stage.
+*/
 enum Op: IDisposable
 {
 	case Value(Variant);
