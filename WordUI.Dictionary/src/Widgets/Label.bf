@@ -10,7 +10,6 @@ extension WordUI
 		Push(.Widget(labelName));
 		Push(.Component("Text", => TextComponent.Ctor));
 		Text(value);
-		Font(12);
 		Width(.Unconstrained);
 		Height(.Unconstrained);
 		Colour(.Black);

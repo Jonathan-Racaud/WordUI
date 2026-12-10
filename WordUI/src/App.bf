@@ -10,6 +10,7 @@ public abstract class App
 
 	public Dimension Dimensions { get; protected set; }
 	public IPainter Painter ~ delete _;
+	public int DefaultFontSize = 24;
 
 	Widget root = null;
 	LayoutEngine layoutEngine = new .() ~ delete _;

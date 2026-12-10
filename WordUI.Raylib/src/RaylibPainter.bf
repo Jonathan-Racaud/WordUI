@@ -9,10 +9,10 @@ namespace WordUI.Raylib;
 public class RaylibPainter : IPainter
 {
 	Font mFont;
-	float mFontSize = 16;
+	float mFontSize;
 	List<Rectangle> mClipStack = new .() ~ delete _;
 
-	public this(Font font, float fontSize = 16)
+	public this(Font font, float fontSize)
 	{
 		mFont = font;
 		mFontSize = fontSize;
