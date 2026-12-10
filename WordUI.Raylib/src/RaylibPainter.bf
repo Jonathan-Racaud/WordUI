@@ -49,7 +49,7 @@ public class RaylibPainter : IPainter
 	{
 		float diameter = Math.Min(rect.Width, rect.Height);
 		float roundness = diameter > 0 ? Math.Clamp(radius * 2 / diameter, 0, 1) : 0;
-		DrawRectangleRounded(ToRaylibRect(rect), roundness, 8, ToRaylibColor(color));
+		DrawRectangleRounded(ToRaylibRect(rect), roundness, 32, ToRaylibColor(color));
 	}
 
 	public void DrawRect(Rect rect, WordUI.Couleur color)
@@ -61,7 +61,7 @@ public class RaylibPainter : IPainter
 	{
 		float diameter = Math.Min(rect.Width, rect.Height);
 		float roundness = diameter > 0 ? Math.Clamp(radius * 2 / diameter, 0, 1) : 0;
-		DrawRectangleRoundedLinesEx(ToRaylibRect(rect), roundness, 8, width, ToRaylibColor(color));
+		DrawRectangleRoundedLinesEx(ToRaylibRect(rect), roundness, 32, width, ToRaylibColor(color));
 	}
 
 	public void DrawText(StringView text, float x, float y, WordUI.Couleur color)
