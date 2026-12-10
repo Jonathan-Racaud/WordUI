@@ -5,16 +5,16 @@ namespace WordUI;
 [Component("Border")]
 class BorderComponent: DrawableComponent
 {
-	public void DrawBackground(IPainter painter, Widget widget, Rect bounds) => NOP!();
-	public void DrawContent(IPainter painter, Widget widget, Rect bounds) => NOP!();
+	public void DrawBackground(ICanvas canvas, Widget widget, Rect bounds) => NOP!();
+	public void DrawContent(ICanvas canvas, Widget widget, Rect bounds) => NOP!();
 
-	public void DrawForeground(IPainter painter, Widget widget, Rect bounds)
+	public void DrawForeground(ICanvas canvas, Widget widget, Rect bounds)
 	{
 		let color = GetProperty<ColorProperty>()?.Value ?? .Black;
 		let radius = GetProperty<RadiusProperty>()?.Value ?? 0;
 		let thickness = GetProperty<ThicknessProperty>()?.Value ?? 1;
 
-		painter.DrawRoundRect(bounds, radius, thickness, color);
+		canvas.StrokeRoundRect(bounds, (float)radius, Stroke.Solid(color, (float)thickness));
 	}
 }
 

@@ -6,7 +6,7 @@ WordUI builds interfaces the way a concatenative language builds programs: a sha
 
 ## Status
 
-**Early development / work in progress.** The core (widget model, stack-based builder, two-pass layout engine) and a starter vocabulary (`Label`, `Button`, `Absolute`, `HStack`/`VStack`) are implemented and working, along with pointer events (hover, focus, press, click, drag) and per-frame update components. Rendering goes through a painter interface; the Raylib backend is functional and used for dogfooding, while the SDL3 backend is out of date. There is no standalone demo app committed to this repo yet.
+**Early development / work in progress.** The core (widget model, stack-based builder, two-pass layout engine) and a starter vocabulary (`Label`, `Button`, `Absolute`, `HStack`/`VStack`) are implemented and working, along with pointer events (hover, focus, press, click, drag) and per-frame update components. Rendering goes through a canvas interface; the Raylib backend is functional and used for dogfooding, while the SDL3 backend is out of date. There is no standalone demo app committed to this repo yet.
 
 ## A widget is two bags
 
@@ -72,7 +72,7 @@ and writes the snapped value back through the pointer.
 
 | Project | Role |
 | --- | --- |
-| `WordUI` | Core: widget model, stack builder, layout engine, event dispatch, painter interface |
+| `WordUI` | Core: widget model, stack builder, layout engine, event dispatch, canvas interface |
 | `WordUI.Dictionary` | The vocabulary: words, properties, components, widgets, events |
 | `WordUI.Raylib` | Raylib rendering backend (working) |
 | `WordUI.SDL` | SDL3 rendering backend (out of date) |

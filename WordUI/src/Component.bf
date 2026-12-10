@@ -13,9 +13,9 @@ public interface Component
 
 public interface DrawableComponent: Component
 {
-	public void DrawBackground(IPainter painter, Widget widget, Rect bounds);
-	public void DrawContent(IPainter painter, Widget widget, Rect bounds);
-	public void DrawForeground(IPainter painter, Widget widget, Rect bounds);
+	public void DrawBackground(ICanvas canvas, Widget widget, Rect bounds);
+	public void DrawContent(ICanvas canvas, Widget widget, Rect bounds);
+	public void DrawForeground(ICanvas canvas, Widget widget, Rect bounds);
 }
 
 public interface MeasurableComponent: Component

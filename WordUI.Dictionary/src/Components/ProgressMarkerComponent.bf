@@ -9,10 +9,10 @@ class ProgressMarkerComponent : DrawableComponent
 	int        ThicknessOf() => GetProperty<ThicknessProperty>()?.Value ?? 0;
 	Orientation OrientOf()    => GetProperty<OrientationProperty>()?.Value ?? .Horizontal;
 
-	public void DrawBackground(IPainter p, Widget w, Rect b) => NOP!();
-	public void DrawContent(IPainter p, Widget w, Rect b) => NOP!();
+	public void DrawBackground(ICanvas p, Widget w, Rect b) => NOP!();
+	public void DrawContent(ICanvas p, Widget w, Rect b) => NOP!();
 
-	public void DrawForeground(IPainter p, Widget w, Rect b)
+	public void DrawForeground(ICanvas p, Widget w, Rect b)
 	{
 		let t = ProgressRange.T(w);
 		let color = ColourOf();
@@ -24,7 +24,7 @@ class ProgressMarkerComponent : DrawableComponent
 			if (len <= 0)
 				len = b.Height;
 			let x = b.X + (b.Width - len) * t;
-			p.FillRoundRect(Rect(x, b.Y, len, b.Height), radius, color);
+			p.FillRoundRect(Rect(x, b.Y, len, b.Height), (float)radius, Paint.Solid(color));
 		}
 		else
 		{
@@ -32,7 +32,7 @@ class ProgressMarkerComponent : DrawableComponent
 			if (len <= 0)
 				len = b.Width;
 			let y = b.Y + (b.Height - len) * (1 - t);
-			p.FillRoundRect(Rect(b.X, y, b.Width, len), radius, color);
+			p.FillRoundRect(Rect(b.X, y, b.Width, len), (float)radius, Paint.Solid(color));
 		}
 	}
 }

@@ -9,7 +9,7 @@ public abstract class App
 	public static App Instance;
 
 	public Dimension Dimensions { get; protected set; }
-	public IPainter Painter ~ delete _;
+	public ICanvas Canvas ~ delete _;
 	public int DefaultFontSize = 24;
 
 	Widget root = null;
@@ -264,9 +264,9 @@ public abstract class App
 
 	void DrawUI()
 	{
-		if (Painter == null)
+		if (Canvas == null)
 		{
-			Fail!("Cannot render UI without a painter.");
+			Fail!("Cannot render UI without a canvas.");
 		}
 
 		DrawWidget(root);
@@ -283,7 +283,7 @@ public abstract class App
 		{
 	        if (component is DrawableComponent)
 			{
-	            (component as DrawableComponent).DrawBackground(Painter, widget, widget.Bounds);
+	            (component as DrawableComponent).DrawBackground(Canvas, widget, widget.Bounds);
 			}
 		}
 
@@ -291,7 +291,7 @@ public abstract class App
 		{
 	        if (component is DrawableComponent)
 			{
-	            (component as DrawableComponent).DrawContent(Painter, widget, widget.Bounds);
+	            (component as DrawableComponent).DrawContent(Canvas, widget, widget.Bounds);
 			}
 		}
 
@@ -308,7 +308,7 @@ public abstract class App
 		{
 	        if (component is DrawableComponent)
 			{
-	            (component as DrawableComponent).DrawForeground(Painter, widget, widget.Bounds);
+	            (component as DrawableComponent).DrawForeground(Canvas, widget, widget.Bounds);
 			}
 		}
 	}

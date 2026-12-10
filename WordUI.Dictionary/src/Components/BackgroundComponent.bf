@@ -5,20 +5,20 @@ namespace WordUI;
 [Component("Background")]
 class BackgroundComponent: DrawableComponent
 {
-	public void DrawBackground(IPainter painter, Widget widget, Rect bounds)
+	public void DrawBackground(ICanvas canvas, Widget widget, Rect bounds)
 	{
 		let color = GetProperty<ColorProperty>()?.Value ?? .Black;
 		let radius = GetProperty<RadiusProperty>()?.Value ?? 0;
 
-		painter.FillRoundRect(bounds, radius, color);
+		canvas.FillRoundRect(bounds, (float)radius, Paint.Solid(color));
 	}
 
-	public void DrawContent(IPainter painter, Widget widget, Rect bounds)
+	public void DrawContent(ICanvas canvas, Widget widget, Rect bounds)
 	{
 
 	}
 
-	public void DrawForeground(IPainter painter, Widget widget, Rect bounds)
+	public void DrawForeground(ICanvas canvas, Widget widget, Rect bounds)
 	{
 
 	}

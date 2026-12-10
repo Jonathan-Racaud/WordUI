@@ -13,13 +13,13 @@ extractable into a new word and reused.
 
 - `WordUI/` — core framework (no rendering). Widget/Property/Component model, the
   `OpStack`/`BuildStack` record+build stacks, the `WordUI` static builder, `LayoutEngine`,
-  the `App` base class (pointer-event dispatch), the `IPainter` interface, and diagnostics.
+  the `App` base class (pointer-event dispatch), the `ICanvas` interface, and diagnostics.
 - `WordUI.Dictionary/` — the vocabulary: properties, components, widgets, events, and
   words. This is where new words are added. (BeefLib; `DefaultNamespace = "WordUI"`.)
-- `WordUI.Raylib/` — Raylib backend (`RaylibPainter`). The working backend used for
+- `WordUI.Raylib/` — Raylib backend (`RaylibCanvas`). The working backend used for
   dogfooding. `RaylibBackend.bf` is commented out / stale.
-- `WordUI.SDL/` — SDL3 backend. Out of date (uses `Size`/`Color` instead of
-  `Dimension`/`Couleur`).
+- `WordUI.SDL/` — SDL3 backend (`SDLCanvas`). Secondary; advanced primitives
+  (ellipse/polygon/arc/gradient) fall back to rectangles.
 - `libs/raylib-beef/` — vendored Raylib bindings (git submodule).
 - `assets/fonts/` — Funnel Sans / Funnel Display TTFs.
 
@@ -34,7 +34,7 @@ Key files:
   record/build/layout/draw on top; `RunUI` calls both in sequence).
 - `WordUI/src/EventFlags.bf` — the `EventFlags` enum (`Focused`/`Hovered`/`Pressed`/`Dragged`/`Clicked`).
 - `WordUI/src/PointerInput.bf` — pointer state (`X`/`Y`/`IsDown`).
-- `WordUI/src/IPainter.bf` — the painter interface.
+- `WordUI/src/ICanvas.bf` — the canvas interface (plus `Paint`, `Stroke`, `TextStyle`, `Point2`).
 - `WordUI.Dictionary/src/Events/Events.bf` — `On` and the `Hovered`/`Focused`/`Pressed`/`Clicked`/`Dragged` words.
 - `WordUI.Dictionary/src/Components/StackLayout.bf` — flex-like layout.
 - `WordUI.Dictionary/src/Components/AbsoluteLayout.bf` — absolute layout.
@@ -208,9 +208,9 @@ overwrite the matching axis property, so the later word wins on that axis.
 
 ## Gotchas
 
-- **Measure/draw must agree in painters:** text `MeasureText` spacing must equal
-  `DrawText` spacing, or labels overlap. (Recently fixed in `RaylibPainter`.)
-- **`FontProperty` is not wired into painters** — `Font(12)` has no effect; the painter
+- **Measure/draw must agree in canvases:** text `MeasureText` spacing must equal
+  `DrawText` spacing, or labels overlap. (Recently fixed in `RaylibCanvas`.)
+- **`FontProperty` is not wired into canvases** — `Font(12)` has no effect; the canvas
   uses its own font size. Font-size words are currently inert.
 - **Dependency direction:** core `WordUI` must not reference `WordUI.Dictionary` types
   (Dictionary depends on WordUI). Shared layout helpers that use `Width`/`Height` belong
@@ -220,8 +220,8 @@ overwrite the matching axis property, so the later word wins on that axis.
   relies on child order.
 - **`WordUI.Dictionary` declares `StartupObject = "WordUI.Dictionary.Program"` but there
   is no `Program.bf`** — no runnable demo is committed.
-- **SDL backend is stale** (`SDLPainter` uses `Size`/`Color`; `IPainter` uses
-  `Dimension`/`Couleur`). `RaylibBackend.bf` is commented out.
+- **SDL backend is secondary** (`SDLCanvas`); advanced primitives are TODO fallbacks.
+  `RaylibBackend.bf` is commented out.
 - The color struct is `Couleur` and the word is `Colour`.
 - **Attach `SliderComponent` to a fixed-size track, never a widget whose bounds depend
   on the bound value** (e.g. a label showing the value). The slider maps `pointer.X` using
@@ -233,7 +233,7 @@ overwrite the matching axis property, so the later word wins on that axis.
 Done: widget model, stack builder, layout engine, `StackLayout`/`AbsoluteLayout`, the
 starter vocabulary (`Label`, `Button`, `Absolute`, `HStack`/`VStack`), pointer events
 (hover/focus/press/click/drag via `EventFlags` + the `On` word), `UpdateableComponent`
-(with `SliderComponent`), and the Raylib painter.
+(with `SliderComponent`), and the Raylib canvas.
 
 Known gaps: per-widget font size, SDL3 backend update, a committed demo/test app, and
 polish items such as `Stretch` versus explicit cross-size handling. Click/drag handling is
