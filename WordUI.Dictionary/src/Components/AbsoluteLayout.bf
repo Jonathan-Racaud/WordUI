@@ -1,5 +1,5 @@
 using System;
-namespace WordUI.Components;
+namespace WordUI;
 
 [Component("Absolute")]
 class AbsoluteLayout: LayoutComponent

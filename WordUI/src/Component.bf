@@ -122,6 +122,11 @@ public struct ComponentAttribute: Attribute, IOnTypeInit,
 					}}
 				}}
 
+				if (owner != null)
+				{{
+					return owner.GetProperty<T>();
+				}}
+
 				return default;
 			}}
 
