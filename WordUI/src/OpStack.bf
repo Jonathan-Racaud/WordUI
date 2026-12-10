@@ -94,11 +94,14 @@ class OpStack
 	public void RemoveRange(int index, int count) => stack.RemoveRange(index, count);
 	public void Clear()
 	{
-		for (let item in stack)
+		if (Count != 0)
 		{
-			item.Dispose();
+			for (let item in stack)
+			{
+				item.Dispose();
+			}
+			stack.Clear();
 		}
-		stack.Clear();
 
 		DeleteAndNullify!(internedObjects);
 		internedObjects = new .();

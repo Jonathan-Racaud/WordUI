@@ -11,10 +11,10 @@ public abstract class App
 	public Dimension Dimensions { get; protected set; }
 	public IPainter Painter ~ delete _;
 
-	Widget root;
+	Widget root = null;
 	LayoutEngine layoutEngine = new .() ~ delete _;
 
-	OpStack currentFrameStack;
+	OpStack currentFrameStack = null;
 	OpStack lastFrameStack = null;
 
 	Dictionary<uint64, EventFlags> conditions = new .() ~ delete _;
@@ -40,8 +40,15 @@ public abstract class App
 			App.Instance = null;
 		}
 
-		currentFrameStack.Clear();
-		delete root;
+		if (currentFrameStack != null)
+		{
+			currentFrameStack.Clear();
+		}
+
+		if (root != null)
+		{
+			delete root;
+		}
 	}
 
 	// Phase 1 - input -> data. Call this BEFORE the app renders its own scene so
@@ -65,6 +72,12 @@ public abstract class App
 		if (IsNewUI())
 		{
 			delete root;
+
+			if (currentFrameStack.Count == 0)
+			{
+				return;
+			}
+
 			root = WordUI.Build(currentFrameStack);
 			layoutEngine.Run(root, .(0, 0, Dimensions.Width, Dimensions.Height));
 		}
@@ -260,6 +273,11 @@ public abstract class App
 
 	void DrawWidget(Widget widget)
 	{
+		if (root == null)
+		{
+			return;
+		}
+
 	    for (let component in widget.Components.Values)
 		{
 	        if (component is DrawableComponent)
