@@ -1,90 +1,125 @@
 # WordUI
 
-A stack-based UI framework for the [Beef](https://www.beeflang.org/) programming language.
-
-WordUI builds interfaces the way a concatenative language builds programs: a shared UI stack and small, composable **words** (in the Forth/Factor sense). You compose widgets by pushing them onto the stack and applying words that attach data, drawing, and interaction. Because every piece of UI is a word, layout and widgets are trivial to factor out and reuse.
-
-## Status
-
-**Early development / work in progress.** The core (widget model, stack-based builder, two-pass layout engine) and a starter vocabulary (`Label`, `Button`, `Absolute`, `HStack`/`VStack`) are implemented and working, along with pointer events (hover, focus, press, click, drag) and per-frame update components. Rendering goes through a canvas interface; the Raylib backend is functional and used for dogfooding, while the SDL3 backend is out of date. There is no standalone demo app committed to this repo yet.
-
-## A widget is two bags
-
-```text
-Widget = Properties (data) + Components (drawing/layout/update)
-```
-
-- **Properties** — plain data (`Text`, `Colour`, `Padding`, `Spacing`, `Width`/`Height`, …).
-- **Components** — drawing, layout, and per-frame update logic (`TextComponent`, `BackgroundComponent`, `StackLayout`, `AbsoluteLayout`, `SliderComponent`, …). A component never stores its own data; it reads properties from its owner widget and falls back to a default when a property is absent.
-- **Interaction** — not a third bag. Pointer events (`Hovered`/`Focused`/`Pressed`/`Clicked`/`Dragged`) are computed each frame by `App` and dispatched through the `On` word; components that need per-frame logic implement `UpdateableComponent`. See [Events and interaction](#events-and-interaction).
-
-## Example
+WordUI is an experimental immediate-mode UI framework for the Beef programing language inspired by the paradigm of concatenative languages such as FORTH or Factor.
 
 ```beef
-using WordUI;
+VStack(scope [&]() => {
+  Label("Title");
 
-static void InfoLine(StringView label, StringView value)
+  HStack(scope [&]() => {
+    Label("Angle:");
+
+    Slider(Ptr(angle));
+    Min(-100); Max(100); Step(5);
+
+    Label(scope $"{angle}");
+  });
+});
+```
+
+Those languages operate on an implicit stack of value onto which you push and pop values and words.
+Words are the functions of those languages and do not take any parameter as they act on the implicit stack.
+WordUI follows is inspired by this paradigm and try to use it inside of an imperative language like Beef.
+Unlike traditional and more modern UI framework you do not manipulate objects to define your UI, rather you manipulate an operation stack (`OpStack`) which defines the final UI and is internally used by the framework to build the final UI widget tree. 
+This `OpStack` is also used to perform diffing and avoiding having to rebuild the tree every frame.
+
+While it is inspired by languages like FORTH or Factor in its implementation and usage, the usage of the term "words" in WordUI is to refer to the UI functions that build define your UI.
+They are allowed to, and the majority of them do, have parameters to help with using the framework.
+
+Here are some of the features and goals of this experimental framework:
+
+- PostFix API
+- Composition of general purpose words to build your UI
+- Factorization
+
+The mental model to have when working with WordUI is that widgets are a composition of different `Property` and `Component` objects.
+Where in most of UI framework you manipulate objects and their defined member properties, in WordUI you rather attach properties and components to a widget which is now a simple container for them.
+`Property` are pure data and represent a UI concept (a minimum value, a color, some text, a state variable, etc).
+`Component` are either responsible for how a widget will look like and/or how it will be laid-out.
+
+Attaching a property or component to a widget is thus done through words that usually hide the lower level operations of pushing them onto the `OpStack`.
+As an example, here is how the `Label` word is defined:
+
+```beef
+public static void Label(StringView value)
 {
-    HStack(scope () => {
-        Label(label);
-        Label(value);
-        Colour(.Blue);     // postfix: applies to the Label just pushed
-    });
-    Spacing(4);            // postfix: applies to the HStack
+	Push(.Widget("Label"));
+	Push(.Component("Text", => TextComponent.Ctor));
+	Text(value);
+	Width(.Unconstrained);
+	Height(.Unconstrained);
+	Colour(.Black);
 }
-
-// inside an App subclass's UI():
-VStack(scope () => {
-    InfoLine("Word:",  word);
-    InfoLine("Letter:", letter);
-});
-Padding(10);               // postfix: applies to the VStack
 ```
 
-## Events and interaction
-
-Each frame the app supplies pointer state (`PointerInput`: `X`, `Y`, `IsDown`) through
-`App.GetPointerInput()`. `App` hit-tests the widget tree, then derives a per-widget
-`EventFlags` mask — `Focused`, `Hovered`, `Pressed`, `Dragged`, `Clicked` — and exposes it
-via `App.IsActive(id, flag)`.
-
-Event words act on the most recently pushed widget and run their body only while that event
-is active:
+`Text`, `Width`, `Height` and `Colour` are words that push a property onto the widget.
+Here's how the `Width` property is defined:
 
 ```beef
-Button("Save");
-Clicked(scope () => {
-    // runs on the frame the button is clicked
-});
+[Property<Sizing>("Width")]
+class WidthProperty {}
+
+public static void Width(Sizing value)
+{
+	Value(value); // Helper method to push any T type onto the OpStack as a Variant.
+	Push(.Property(=> WidthProperty.Ctor));
+}
 ```
 
-- `On(EventFlags, handler)` is the general form; `Hovered`, `Focused`, `Pressed`,
-  `Clicked`, and `Dragged` are shorthands.
-- A drag is only reported once the pointer has moved past a small slop distance while held
-  down.
+Pushing a property or component onto a widget is an attach or replace operation, meaning there can be only one property or component of a specific type for a given widget.
+So to override a property means adding property attachment operation onto the `OpStack`.
+For example, if we want to display the label in white instead of the default black we would do it like this:
 
-Components that need to run each frame implement `UpdateableComponent` and check
-`App.Instance.IsActive(owner.Id, flag)`. `SliderComponent` is the reference example: while
-pressed, it reads a `RefProperty` (a `void*` to a `float`), `Min`/`Max`/`Step` properties,
-and writes the snapped value back through the pointer.
+```beef
+Label("Some Text");
+Colour(.White);
+```
 
-## Projects
+This also mean that you are not tied to the default implementation of a specific widget.
+Let's say you want a Label to also act as a slider, in a traditional UI framework this could prove challenging and would require creating a new type that implement both behavior.
+In WordUI it is as simple as attaching the `SliderComponent` onto the label so that it can now start acting like one:
 
-| Project | Role |
-| --- | --- |
-| `WordUI` | Core: widget model, stack builder, layout engine, event dispatch, canvas interface |
-| `WordUI.Dictionary` | The vocabulary: words, properties, components, widgets, events |
-| `WordUI.Raylib` | Raylib rendering backend (working) |
-| `WordUI.SDL` | SDL3 rendering backend (out of date) |
+```beef
+Label("Some Text");
+Push(=> SliderComponent.Ctor);
+Mutable(Ptr(valueTheSliderShouldModify));
+```
 
-## Layout
+In the snippet above we simply push the SliderComponent onto the `OpStack` and use the `Mutable` word to push a `MutableProperty` that the `SliderComponent` will use when updating its state.
+Because all operations are post fix and act on the parent widget, the `SliderComponent` and `MutableProperty` are attached to the `Label` widget.
+Since most words keep the current widget on top of the `OpStack` we can also order those words as we want, but we do have to be careful they will target the correct one.
+If instead we would have written the following code:
 
-Two-pass (measure, then arrange) via the `LayoutComponent` interface. `StackLayout` (`HStack`/`VStack`) provides flexbox-like layout: orientation, spacing, padding, cross-axis `Alignment` (`Start`/`Center`/`End`/`Stretch`), and per-axis child `Sizing` (`Unconstrained`/`Fixed`/`Min`/`Max`/`Percent`/`Range`). `AbsoluteLayout` places children at explicit `Position`s and sizes to its children.
+```beef
+Push(=> SliderComponent.Ctor);
+Mutable(Ptr(valueTheSliderShouldModify));
+Label("Some Text");
+```
 
-## Building
+Then we would either have an error because no widget is present to receive those properties and component or they would have been attached to the wrong widget (the one on top of the stack).
 
-Open `BeefSpace.toml` in the [Beef IDE](https://www.beeflang.org/). The projects build against the vendored [raylib-beef](libs/raylib-beef/raylib-beef) bindings (git submodule).
+With those properties it is easy to factor part of our UI into reusable functions.
+We could take the example above and define a `SliderLabel` word that we could now reuse whenever we need one:
 
-## License
+```beef
+VStack(scope () => {
+  SliderLabel("Some Text", Ptr(valueToModify));
+  
+  SliderLabel("Some Text2", Ptr(valueToModify2));
+  Min(10); Max(50);
 
-No project license yet. (The vendored `libs/raylib-beef` carries its own license.)
+  SliderLabel("Some Text3", Ptr(valueToModify3));
+  Min(-200); Max(300); Step(5);
+});
+
+public static void SliderLabel(StringView text, Ptr value)
+{
+  Label(text);
+  Push(=> SliderComponent.Ctor);
+  Mutable(Ptr(valueTheSliderShouldModify));
+}
+```
+
+As you can see we created our own `SliderLabel` word and we are still capable of influencing how the slider aspect of that newly created widget behave by overriding its min, max, and step properties.
+
+Of course, you can also go lower level and implement your own Components and Property types to create UI elements and other containers that may not fit your needs. As long as you follow the same implementation philosophy and conventions, your own Property, Components and Words will look like they came from the framework itself.
