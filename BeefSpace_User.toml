@@ -8,7 +8,7 @@ X = 0
 Y = 0
 Width = 1294
 Height = 1399
-ShowKind = "ShowMaximized"
+ShowKind = "ShowNormal"
 
 [MainDockingFrame]
 Type = "DockingFrame"
@@ -33,6 +33,7 @@ TabWidth = 112.5
 TabIsPinned = false
 Type = "ProjectPanel"
 ScrollPos = 0.0
+OpenFolders = ["PI:WordUI"]
 
 [[MainDockingFrame.DockedWidgets.DockedWidgets]]
 IsFillWidget = true
@@ -42,16 +43,6 @@ RequestedHeight = 1072.0
 SizePriority = 150.0
 DefaultDocumentsTabbedView = true
 Type = "TabbedView"
-
-[[MainDockingFrame.DockedWidgets.DockedWidgets.Tabs]]
-Active = true
-TabLabel = "RaylibBackend.bf"
-TabWidth = 133.6539
-TabIsPinned = false
-Type = "SourceViewPanel"
-FilePath = "WordUI.Raylib\\src\\RaylibBackend.bf"
-CursorPos = 412
-ProjectName = "WordUI.Raylib"
 
 [[MainDockingFrame.DockedWidgets]]
 RequestedWidth = 250.0
@@ -64,6 +55,13 @@ RequestedWidth = 250.0
 RequestedHeight = 250.0
 SizePriority = 0.5
 Type = "TabbedView"
+
+[[MainDockingFrame.DockedWidgets.DockedWidgets.Tabs]]
+Active = true
+TabLabel = "Terminal"
+TabWidth = 97.11539
+TabIsPinned = false
+Type = "TerminalPanel"
 
 [[MainDockingFrame.DockedWidgets.DockedWidgets.Tabs]]
 TabLabel = "Memory"
@@ -81,7 +79,6 @@ Type = "WatchPanel"
 Columns = [{Width = 200.0}, {Width = 200.0}, {Width = 200.0}]
 
 [[MainDockingFrame.DockedWidgets.DockedWidgets.Tabs]]
-Active = true
 TabLabel = "Auto"
 TabWidth = 75.96154
 TabIsPinned = false

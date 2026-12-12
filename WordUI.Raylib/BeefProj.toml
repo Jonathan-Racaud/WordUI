@@ -6,5 +6,5 @@ Name = "WordUI.Raylib"
 [Dependencies]
 corlib = "*"
 WordUI = "*"
-raylib-beef = "*"
 corlib = "*"
+raylib-beef = "*"

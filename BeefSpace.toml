@@ -4,9 +4,3 @@ FileVersion = 1
 WordUI = {Path = "WordUI"}
 "WordUI.Raylib" = {Path = "WordUI.Raylib"}
 raylib-beef = {Path = "libs/raylib-beef/raylib-beef"}
-
-[Configs.Test.Win32]
-ConfigSelections = {WordUI = {Config = "Test"}, corlib = {Config = "Debug"}}
-
-[Configs.Test.Win64]
-ConfigSelections = {WordUI = {Config = "Test"}, corlib = {Config = "Debug"}}
