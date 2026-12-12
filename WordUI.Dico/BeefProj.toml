@@ -1,0 +1,10 @@
+FileVersion = 1
+
+[Project]
+Name = "WordUI.Dico"
+TargetType = "BeefLib"
+StartupObject = "WordUI.Dico.Program"
+
+[Dependencies]
+corlib = "*"
+WordUI = "*"

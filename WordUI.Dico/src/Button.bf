@@ -1,8 +1,10 @@
 using System;
 
-namespace WordUI;
+using static WordUI.WordUI;
 
-extension WordUI
+namespace WordUI.Dico;
+
+static
 {
 	public static void Button()
 	{

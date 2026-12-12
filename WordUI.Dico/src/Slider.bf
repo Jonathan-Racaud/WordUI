@@ -1,7 +1,10 @@
 using System;
-namespace WordUI;
 
-extension WordUI
+using static WordUI.WordUI;
+
+namespace WordUI.Dico;
+
+static
 {
 	public static void Slider(Ptr value)
 	{
@@ -27,7 +30,7 @@ extension WordUI
 		});
 
 		Mutable(value);
-		Orientation(.Horizontal);
+		WordUI.Orientation(.Horizontal);
 		Width(.Fixed(200f));
 		Height(.Fixed(24f));
 	}

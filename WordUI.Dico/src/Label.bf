@@ -1,7 +1,10 @@
 using System;
-namespace WordUI;
 
-extension WordUI
+using static WordUI.WordUI;
+
+namespace WordUI.Dico;
+
+static
 {
 	const String labelName = "Label";
 
